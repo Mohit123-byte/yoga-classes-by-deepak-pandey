@@ -204,17 +204,58 @@ html {
     opacity: 0;
   }
   15% {
-    opacity: 0.65;
+    opacity: 0.78;
   }
   50% {
-    transform: translate3d(24px, -54vh, 0) rotate(120deg) scale(1.05);
-    opacity: 0.5;
+    transform: translate3d(26px, -54vh, 0) rotate(120deg) scale(1.08);
+    opacity: 0.65;
   }
   85% {
-    opacity: 0.45;
+    opacity: 0.55;
   }
   100% {
-    transform: translate3d(-20px, 8vh, 0) rotate(240deg) scale(0.9);
+    transform: translate3d(-22px, 8vh, 0) rotate(240deg) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes sunHeatPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes sunRaysSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes summerHeatRise {
+  0% {
+    transform: translate3d(0, 6vh, 0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.52;
+  }
+  50% {
+    transform: translate3d(14px, -45vh, 0) scale(1.15);
+    opacity: 0.42;
+  }
+  85% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate3d(-12px, -96vh, 0) scale(0.85);
     opacity: 0;
   }
 }
@@ -354,6 +395,49 @@ main,
   animation: mandalaSpinSlow 52s linear infinite reverse;
 }
 
+/* Summer Sun & Heat Shimmer Effect (Visible only in data-season="summer") */
+
+.weather-sun {
+  position: absolute;
+  top: 72px;
+  right: 5%;
+  width: 210px;
+  height: 210px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+
+html[data-season="summer"] .weather-sun {
+  opacity: 1;
+}
+
+.weather-sun-core {
+  position: absolute;
+  inset: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 232, 148, 0.85) 0%, rgba(246, 179, 82, 0.48) 65%, transparent 100%);
+  box-shadow: 0 0 60px rgba(246, 186, 86, 0.55);
+  animation: sunHeatPulse 5s ease-in-out infinite;
+}
+
+.weather-sun-rays {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 2px dashed rgba(240, 176, 76, 0.35);
+  animation: sunRaysSpin 28s linear infinite;
+}
+
+.weather-sun-heat {
+  position: absolute;
+  inset: -32px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 210, 120, 0.28), transparent 70%);
+  filter: blur(18px);
+  animation: sunHeatPulse 7s ease-in-out infinite reverse;
+}
+
 .bg-petal {
   position: absolute;
   bottom: -40px;
@@ -366,17 +450,40 @@ main,
 }
 
 html[data-season="winter"] .bg-petal {
-  width: 14px;
-  height: 14px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  box-shadow: 0 0 12px rgba(176, 206, 218, 0.65);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96), rgba(182, 218, 232, 0.72));
+  box-shadow: 0 0 12px rgba(176, 214, 230, 0.75);
   animation-name: winterDriftDown;
 }
 
-.bg-petal-1 { left: 12%; animation-duration: 19s; animation-delay: -2s; }
-.bg-petal-2 { left: 38%; width: 14px; height: 20px; animation-duration: 24s; animation-delay: -9s; }
-.bg-petal-3 { left: 68%; width: 20px; height: 28px; animation-duration: 21s; animation-delay: -5s; }
-.bg-petal-4 { left: 88%; width: 15px; height: 22px; animation-duration: 26s; animation-delay: -14s; }
+html[data-season="summer"] .bg-petal {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.7), rgba(246, 175, 76, 0.16));
+  filter: blur(1px);
+  animation-name: summerHeatRise;
+}
+
+html[data-season="autumn"] .bg-petal {
+  width: 18px;
+  height: 24px;
+  border-radius: 80% 0 80% 0;
+  animation-name: winterDriftDown;
+}
+
+.bg-petal-1 { left: 7%; animation-duration: 18s; animation-delay: -2s; }
+.bg-petal-2 { left: 18%; width: 13px; height: 18px; animation-duration: 23s; animation-delay: -9s; }
+.bg-petal-3 { left: 29%; width: 16px; height: 22px; animation-duration: 16s; animation-delay: -5s; }
+.bg-petal-4 { left: 41%; width: 12px; height: 17px; animation-duration: 25s; animation-delay: -14s; }
+.bg-petal-5 { left: 53%; width: 15px; height: 21px; animation-duration: 20s; animation-delay: -7s; }
+.bg-petal-6 { left: 64%; width: 11px; height: 15px; animation-duration: 17s; animation-delay: -11s; }
+.bg-petal-7 { left: 74%; width: 17px; height: 23px; animation-duration: 22s; animation-delay: -3s; }
+.bg-petal-8 { left: 83%; width: 13px; height: 18px; animation-duration: 19s; animation-delay: -16s; }
+.bg-petal-9 { left: 91%; width: 14px; height: 20px; animation-duration: 24s; animation-delay: -6s; }
+.bg-petal-10 { left: 96%; width: 10px; height: 14px; animation-duration: 21s; animation-delay: -13s; }
 
 @media (prefers-reduced-motion: reduce) {
   .ambient-bg-layer {
@@ -2615,6 +2722,68 @@ h3 {
   color: var(--terracotta-dark);
   font-weight: 600;
   text-decoration: underline;
+}
+
+.policy-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.greeting-preview-note {
+  margin: 0.25rem 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.greeting-copy-card {
+  margin-top: 1.1rem;
+  padding: 0.95rem 1.1rem;
+  background: var(--bg-cream);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.greeting-copy-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.7rem;
+}
+
+.greeting-copy-header strong {
+  font-size: 0.9rem;
+  color: var(--sage-deep);
+}
+
+.greeting-template-box {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.footer-contact-line {
+  margin-top: 0.35rem !important;
+  font-size: 0.84rem !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+.footer-contact-line a {
+  text-decoration: underline;
+}
+
+.footer-contact-line a:hover {
+  color: #fff;
 }
 
 .policy-modal-footer {

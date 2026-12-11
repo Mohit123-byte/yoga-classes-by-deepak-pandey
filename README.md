@@ -19,7 +19,7 @@ A fresh, mobile-responsive yoga business and online membership website built wit
 - **Annual Wellness Pass:** `₹7,999 / year` or `$99 / year`
 - **1-on-1 Personal Coaching:** `₹4,999 / month` or `$65 / month`
 
-All plans are scheduled flexibly around the visitor's auto-detected local time zone via **Zoom** or **Google Meet** and WhatsApp scheduling (`+91 82186 04984`).
+All plans are scheduled flexibly around the visitor's auto-detected local time zone via **Zoom** or **Google Meet**, with WhatsApp queries on `+91 9456109702` and direct phone calls on `+91 82186 04984`.
 
 ---
 

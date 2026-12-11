@@ -15,8 +15,33 @@ window.YOGA_CONFIG = {
   instructorName: "Deepak Pandey",
   studioEmail: "dp5818704@gmail.com",
 
-  // WhatsApp number with country code, digits only (91 + 10-digit Indian mobile)
-  whatsappNumber: "918218604984",
+  // Official WhatsApp queries number (91 + 10-digit Indian mobile)
+  whatsappNumber: "919456109702",
+  whatsappDisplay: "+91 9456109702",
+
+  // Direct Phone Call number
+  phoneNumber: "+918218604984",
+  phoneDisplay: "+91 82186 04984",
+
+  // Automated Greeting Message (for WhatsApp Business & Support FAQ)
+  whatsappGreetingReply: [
+    "Hi! Thank you for your interest in my online yoga classes.",
+    "",
+    "I'm Deepak Pandey, an RYT-500 registered Yoga Instructor from India.",
+    "",
+    "I offer both private one-to-one sessions and live group yoga classes through Zoom and Google Meet.",
+    "",
+    "I'd love to understand your preferences.",
+    "",
+    "1. Are you interested in private or group classes?",
+    "2. What is your current yoga experience level?",
+    "3. Which country and time zone are you in?",
+    "4. What time would you prefer for your sessions?",
+    "",
+    "I'll share the available schedules and membership plans with you.",
+    "",
+    "Looking forward to practicing together!"
+  ].join("\n"),
 
   // Social Profiles (mobile taps open directly in native Instagram / LinkedIn apps)
   social: {

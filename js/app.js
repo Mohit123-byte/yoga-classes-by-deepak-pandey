@@ -212,29 +212,12 @@
   }
 
   function buildWhatsappUrl(message) {
-    const cleanNum = (cfg.whatsappNumber || "918218604984").replace(/\D/g, "");
+    const cleanNum = (cfg.whatsappNumber || "919456109702").replace(/\D/g, "");
     return `https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`;
   }
 
   function buildScheduledWhatsappMessage(countryName, tzWithOffset) {
-    return [
-      "Hi! Thank you for your interest in my online yoga classes.",
-      "",
-      "I'm Deepak Pandey, an RYT-500 registered Yoga Instructor from India.",
-      "",
-      "I offer both private one-to-one sessions and live group yoga classes through Zoom and Google Meet.",
-      "",
-      "I'd love to understand your preferences.",
-      "",
-      "1. Are you interested in private or group classes?",
-      "2. What is your current yoga experience level?",
-      `3. Which country and time zone are you in? (Detected: ${countryName} • ${tzWithOffset})`,
-      "4. What time would you prefer for your sessions?",
-      "",
-      "I'll share the available schedules and membership plans with you.",
-      "",
-      "Looking forward to practicing together!"
-    ].join("\n");
+    return `Hi Deepak! I found your online yoga classes on your website and would love to know more about joining. My detected location & timezone is ${countryName} (${tzWithOffset}).`;
   }
 
   let activeRegionState = {
@@ -366,6 +349,20 @@
       directEmail.textContent = cfg.studioEmail;
     }
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    // Wire 1-click Copy buttons for the WhatsApp Business Greeting Message
+    document.querySelectorAll("[data-copy-greeting]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const greetingText = cfg.whatsappGreetingReply || "";
+        if (!greetingText) return;
+        try {
+          await navigator.clipboard.writeText(greetingText);
+          window.showYogaToast("Copied WhatsApp Business greeting message!");
+        } catch (_) {
+          window.showYogaToast("Select and copy the greeting message box.");
+        }
+      });
+    });
   }
 
   function initWhatsappPreferencesForm() {
@@ -381,22 +378,14 @@
       const localTime = (document.getElementById("prefLocalTime")?.value || "").trim() || "Flexible";
 
       const message = [
-        "Hi! Thank you for your interest in my online yoga classes.",
+        "Hi Deepak! I found your online yoga classes on your website and would love to share my preferences:",
         "",
-        "I'm Deepak Pandey, an RYT-500 registered Yoga Instructor from India.",
+        `1. Class Format: ${format}`,
+        `2. Yoga Experience Level: ${experience}`,
+        `3. Country & Time Zone: ${timezone}`,
+        `4. Preferred Session Time: ${localTime}`,
         "",
-        "I offer both private one-to-one sessions and live group yoga classes through Zoom and Google Meet.",
-        "",
-        "Here are my preferences:",
-        "",
-        `1. Are you interested in private or group classes? — ${format}`,
-        `2. What is your current yoga experience level? — ${experience}`,
-        `3. Which country and time zone are you in? — ${timezone}`,
-        `4. What time would you prefer for your sessions? — ${localTime}`,
-        "",
-        "I'll share the available schedules and membership plans with you.",
-        "",
-        "Looking forward to practicing together!"
+        "Looking forward to your available schedules and membership details!"
       ].join("\n");
 
       const waUrl = buildWhatsappUrl(message);

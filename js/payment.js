@@ -88,7 +88,7 @@
   }
 
   function buildWhatsappUrl(message) {
-    const num = (cfg.whatsappNumber || "918218604984").replace(/\D/g, "");
+    const num = (cfg.whatsappNumber || "919456109702").replace(/\D/g, "");
     return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
   }
 
