@@ -1,0 +1,83 @@
+{
+  "updatedAt": "2026-12-11",
+  "categories": [
+    "All",
+    "New Batch Announcements",
+    "Wellness Tips",
+    "Live Retreats"
+  ],
+  "items": [
+    {
+      "id": "winter-sunrise-batch-jan",
+      "category": "New Batch Announcements",
+      "title": "January Morning & Evening Batches by Deepak Pandey",
+      "date": "2026-12-18",
+      "displayDate": "Starts Jan 5, 2027 • 6:00 AM & 6:00 PM IST",
+      "badge": "₹999 / month",
+      "summary": "Join Deepak Pandey for a refreshing 6-day-a-week live sadhana focusing on spinal mobility, core stability, and Nadi Shodhana breathwork.",
+      "details": "Choose Morning (6:00 AM / 7:15 AM) or Evening (6:00 PM / 7:30 PM IST). Live on Zoom with HD class recordings included.",
+      "ctaText": "Join ₹999 Batch",
+      "ctaLink": "#membership"
+    },
+    {
+      "id": "rishikesh-spring-retreat",
+      "category": "Live Retreats",
+      "title": "4-Day Himalayan Stillness & Breath Retreat — Rishikesh",
+      "date": "2026-12-10",
+      "displayDate": "Mar 19 – 22, 2027 • Tapovan, Rishikesh",
+      "badge": "Early Bird Open",
+      "summary": "An intimate riverside immersion led by Deepak Pandey combining dawn Hatha flows, guided Pranayama, sattvic meals, and Ganga aarti evenings.",
+      "details": "Limited to 16 participants. Includes shared or private serene eco-stay, twice-daily yoga sessions, and wellness consultations.",
+      "ctaText": "Inquire for Retreat",
+      "ctaLink": "#connect"
+    },
+    {
+      "id": "tip-478-nervous-system",
+      "category": "Wellness Tips",
+      "title": "5-Minute Evening Breathwork to Quiet Stress Before Sleep",
+      "date": "2026-12-06",
+      "displayDate": "Wellness Guide • 4 min read",
+      "badge": "Pranayama",
+      "summary": "Discover how lengthening your exhalation via Chandra Bhedana and gentle Bhramari humming activates the parasympathetic nervous system.",
+      "details": "Practice sitting upright in Sukhasana with softened shoulders: inhale for 4 counts, exhale slowly for 6–8 counts for 9 rounds.",
+      "ctaText": "Try Free Breath Class",
+      "ctaLink": "#free-trials"
+    },
+    {
+      "id": "evening-desk-reset-batch",
+      "category": "New Batch Announcements",
+      "title": "Evening Post-Work Decompression Batch (6:00 PM & 7:30 PM IST)",
+      "date": "2026-12-02",
+      "displayDate": "Mon–Sat • 6:00 PM & 7:30 PM IST",
+      "badge": "Ongoing Enrollment",
+      "summary": "Designed specifically for working professionals with neck, shoulder, and lower-back stiffness from long hours at a desk.",
+      "details": "Combines gentle hip openers, thoracic mobility, and guided Yoga Nidra savasana to transition calmly from work into your evening.",
+      "ctaText": "Join Evening Batch",
+      "ctaLink": "#membership"
+    },
+    {
+      "id": "tip-morning-hydration-joint-care",
+      "category": "Wellness Tips",
+      "title": "The Pre-Mat Morning Ritual: Warm Water & Sukshma Vyayama",
+      "date": "2026-11-24",
+      "displayDate": "Wellness Guide • 3 min read",
+      "badge": "Holistic Living",
+      "summary": "Why 7 minutes of gentle joint rotations before Sun Salutations protects your wrists, knees, and ankles—especially during cooler mornings.",
+      "details": "Start with warm water, followed by ankle circles, wrist rolls, and gentle cat-cow waves before deepening into Asanas.",
+      "ctaText": "Get Free Beginner Routine",
+      "ctaLink": "#free-trials"
+    },
+    {
+      "id": "weekend-sound-pranayama-live",
+      "category": "Live Retreats",
+      "title": "Sunday Live Online Immersion: Pranayama & Deep Restorative",
+      "date": "2026-11-18",
+      "displayDate": "Last Sunday of Every Month • 5:00 PM IST",
+      "badge": "Included in Quarterly",
+      "summary": "A 90-minute live online sanctuary blending supported restorative postures, calming breathwork, and deep guided Yoga Nidra.",
+      "details": "Included free for Quarterly Transformation and 1-on-1 members, or drop-in passes available via direct inquiry.",
+      "ctaText": "Book Your Spot",
+      "ctaLink": "#connect"
+    }
+  ]
+}
