@@ -44,7 +44,6 @@
   const termsGateBox = document.getElementById("termsGateBox");
   const termsAgreeCheckbox = document.getElementById("termsAgreeCheckbox");
   const termsGateStatus = document.getElementById("termsGateStatus");
-  const monthlyRazorpayWrap = document.getElementById("monthlyRazorpayButtonWrap");
   const upiQrWrapper = document.getElementById("upiQrWrapper");
   const upiQrLockOverlay = document.getElementById("upiQrLockOverlay");
   const checkoutCardHint = document.getElementById("checkoutCardHint");
@@ -146,12 +145,9 @@
       if (planPriceEl) planPriceEl.textContent = formatMoney(amount, currentCurrency);
       if (proceedBtn) {
         const prefix = isIndiaRegion && currentCurrency === "INR"
-          ? "Pay Online via Card / NetBanking / UPI"
-          : "Pay with International Card";
-        proceedBtn.textContent = `${prefix} (${formatMoney(amount, currentCurrency)})`;
-      }
-      if (monthlyRazorpayWrap) {
-        monthlyRazorpayWrap.hidden = !(isIndiaRegion && currentCurrency === "INR" && activePlan.id === "monthly-group");
+          ? "Pay via Card / NetBanking / UPI (Razorpay)"
+          : "Pay via International Card (Razorpay)";
+        proceedBtn.textContent = `${prefix} — ${formatMoney(amount, currentCurrency)}`;
       }
     }
 
@@ -230,10 +226,6 @@
     if (proceedBtn) {
       proceedBtn.disabled = !unlocked;
       proceedBtn.classList.toggle("is-locked", !unlocked);
-    }
-
-    if (monthlyRazorpayWrap) {
-      monthlyRazorpayWrap.classList.toggle("is-locked", !unlocked);
     }
 
     if (upiQrWrapper) {

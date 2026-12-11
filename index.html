@@ -1021,15 +1021,8 @@
           <div class="razorpay-notice" id="razorpayStatusNotice" hidden></div>
 
           <button type="submit" class="btn btn-primary btn-block btn-shimmer is-locked" id="proceedRazorpayBtn" disabled>
-            Credit / Debit Card &amp; Online Payment (Razorpay)
+            Pay via Card / NetBanking / UPI (Razorpay)
           </button>
-
-          <div class="monthly-razorpay-quick is-locked" id="monthlyRazorpayButtonWrap" hidden>
-            <div class="quick-divider"><span>or pay directly via Razorpay Payment Button (₹999/mo INR)</span></div>
-            <div class="razorpay-button-wrap" id="monthlyRazorpayInner">
-              <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UAjSE7sNletBR7" async> </script> </form>
-            </div>
-          </div>
 
           <p class="checkout-hint" id="checkoutCardHint">
             Supports International &amp; Indian Cards (Visa, Mastercard, Amex), NetBanking, and UPI.
@@ -1249,7 +1242,8 @@
   <!-- Toast Notification -->
   <div class="toast" id="toastNotification" role="status" aria-live="polite" hidden></div>
 
-  <!-- Optional lightweight QR code generator (falls back gracefully if offline) -->
+  <!-- Razorpay Standard Checkout & Optional QR Generator -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
   <!-- App Modules -->
