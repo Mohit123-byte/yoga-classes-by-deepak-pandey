@@ -488,9 +488,13 @@
               <li>Direct WhatsApp community with Deepak Pandey</li>
             </ul>
 
-            <div class="razorpay-button-wrap">
-              <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UAjSE7sNletBR7" async> </script> </form>
-            </div>
+            <button
+              type="button"
+              class="btn btn-primary btn-block btn-shimmer join-plan-btn"
+              data-plan-id="monthly-group"
+            >
+              Join Membership — ₹999/mo
+            </button>
           </article>
 
           <!-- Tier 2: Quarterly Transformation -->
@@ -781,6 +785,17 @@
       </div>
       <p class="footer-copy">© <span id="currentYear">2026</span> Yoga Classes by Deepak Pandey.</p>
     </div>
+
+    <!-- Legal & Compliance Policies Bar (Razorpay International Compliance) -->
+    <div class="container footer-legal-bar">
+      <nav class="footer-legal-links" aria-label="Legal Policies and Support">
+        <button type="button" class="footer-policy-btn" data-policy="terms">Terms &amp; Conditions</button>
+        <button type="button" class="footer-policy-btn" data-policy="privacy">Privacy Policy</button>
+        <button type="button" class="footer-policy-btn" data-policy="refund">Refund &amp; Cancellation Policy</button>
+        <button type="button" class="footer-policy-btn" data-policy="delivery">Service Delivery Policy</button>
+        <button type="button" class="footer-policy-btn" data-policy="contact">Contact &amp; Support (Deepak Pandey • WhatsApp)</button>
+      </nav>
+    </div>
   </footer>
 
   <!-- =====================================================================
@@ -811,6 +826,23 @@
           <span id="checkoutPlanTiming">Morning &amp; Evening Batches IST</span>
         </div>
         <div class="checkout-plan-price" id="checkoutPlanPrice">₹999</div>
+      </div>
+
+      <!-- Mandatory Terms & Policies Agreement Gate -->
+      <div class="terms-gate-box" id="termsGateBox">
+        <label class="terms-gate-label" for="termsAgreeCheckbox">
+          <input type="checkbox" id="termsAgreeCheckbox" required>
+          <span>
+            I have read and agree to the
+            <button type="button" class="policy-inline-link" data-policy="terms">Terms &amp; Conditions</button>,
+            <button type="button" class="policy-inline-link" data-policy="privacy">Privacy Policy</button>,
+            <button type="button" class="policy-inline-link" data-policy="refund">Refund &amp; Cancellation Policy</button>, and
+            <button type="button" class="policy-inline-link" data-policy="delivery">Service Delivery Policy</button>.
+          </span>
+        </label>
+        <p class="terms-gate-status" id="termsGateStatus">
+          Please check the box above to unlock Razorpay &amp; UPI payment options.
+        </p>
       </div>
 
       <!-- Payment Method Switcher -->
@@ -859,9 +891,16 @@
 
           <div class="razorpay-notice" id="razorpayStatusNotice" hidden></div>
 
-          <button type="submit" class="btn btn-primary btn-block btn-shimmer" id="proceedRazorpayBtn">
+          <button type="submit" class="btn btn-primary btn-block btn-shimmer is-locked" id="proceedRazorpayBtn" disabled>
             Proceed to Razorpay Checkout
           </button>
+
+          <div class="monthly-razorpay-quick is-locked" id="monthlyRazorpayButtonWrap" hidden>
+            <div class="quick-divider"><span>or pay directly via Razorpay Payment Button (₹999/mo)</span></div>
+            <div class="razorpay-button-wrap" id="monthlyRazorpayInner">
+              <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_UAjSE7sNletBR7" async> </script> </form>
+            </div>
+          </div>
 
           <p class="checkout-hint">
             Supports UPI apps, Visa/Mastercard/RuPay, and Indian Net Banking.
@@ -875,8 +914,13 @@
       <!-- Panel B: Direct Payment Link / UPI QR Fallback -->
       <div class="payment-panel" id="panelUpiFallback" hidden>
         <div class="upi-box">
-          <div class="upi-qr-container" id="upiQrCode" aria-label="UPI Payment QR Code">
-            <!-- Rendered dynamically -->
+          <div class="upi-qr-wrapper is-locked" id="upiQrWrapper">
+            <div class="upi-qr-container" id="upiQrCode" aria-label="UPI Payment QR Code">
+              <!-- Rendered dynamically -->
+            </div>
+            <div class="upi-qr-lock-overlay" id="upiQrLockOverlay">
+              <span>Please agree to the Terms &amp; Conditions above to unlock payment</span>
+            </div>
           </div>
 
           <div class="upi-details">
@@ -891,8 +935,8 @@
             </div>
 
             <div class="upi-actions">
-              <a id="upiDeepLink" href="#" class="btn btn-sm btn-primary">Open UPI App</a>
-              <a id="directPaymentLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">
+              <a id="upiDeepLink" href="#" class="btn btn-sm btn-primary is-disabled-link" aria-disabled="true" tabindex="-1">Open UPI App</a>
+              <a id="directPaymentLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline is-disabled-link" aria-disabled="true" tabindex="-1">
                 Open Payment Link
               </a>
             </div>
@@ -915,6 +959,143 @@
         <a id="postPaymentWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
           Join Batch WhatsApp Group
         </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LEGAL POLICIES & SUPPORT MODAL
+       ===================================================================== -->
+  <div
+    class="modal-backdrop modal-backdrop-policy"
+    id="policyModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="policyModalTitle"
+    hidden
+  >
+    <div class="modal-dialog policy-modal-dialog">
+      <button type="button" class="modal-close" id="closePolicyModal" aria-label="Close policy modal">
+        &times;
+      </button>
+
+      <div class="modal-header">
+        <span class="eyebrow">Legal Policies &amp; Compliance</span>
+        <h3 id="policyModalTitle">Terms &amp; Conditions — Yoga Classes by Deepak Pandey</h3>
+      </div>
+
+      <div class="policy-modal-tabs" role="tablist" aria-label="Legal Policy Sections">
+        <button type="button" class="policy-tab active" data-policy-tab="terms" role="tab" aria-selected="true">Terms &amp; Conditions</button>
+        <button type="button" class="policy-tab" data-policy-tab="privacy" role="tab" aria-selected="false">Privacy Policy</button>
+        <button type="button" class="policy-tab" data-policy-tab="refund" role="tab" aria-selected="false">Refund &amp; Cancellation</button>
+        <button type="button" class="policy-tab" data-policy-tab="delivery" role="tab" aria-selected="false">Service Delivery</button>
+        <button type="button" class="policy-tab" data-policy-tab="contact" role="tab" aria-selected="false">Contact &amp; Support</button>
+      </div>
+
+      <div class="policy-scroll-body" id="policyScrollBody">
+        <!-- Policy 1: Terms & Conditions (All 9 Sections Verbatim) -->
+        <article class="policy-section" data-policy-panel="terms">
+          <h4>Terms &amp; Conditions — Yoga Classes by Deepak Pandey</h4>
+
+          <h5>1. Service Overview</h5>
+          <p>Yoga Classes by Deepak Pandey provides live, instructor-led online yoga, pranayama, and wellness sessions conducted via Zoom. Class schedules (Morning and Evening batches, plus Sunday Restorative sessions) follow Indian Standard Time (IST) and are shared upon registration.</p>
+
+          <h5>2. Health &amp; Medical Disclaimer</h5>
+          <ul>
+            <li>Yoga and breathing exercises involve physical movement and exertion. By enrolling, you confirm that you are physically fit to participate or have consulted a qualified physician prior to starting practice.</li>
+            <li>You agree to inform the instructor of any existing injuries, surgeries, pregnancy, high blood pressure, or medical conditions before class, and to practice within your own physical limits.</li>
+            <li>These sessions are for general fitness and wellness education only and do not constitute medical advice, diagnosis, or treatment. Deepak Pandey is not liable for any injury or health issue resulting from improper practice or failure to follow safety guidance.</li>
+          </ul>
+
+          <h5>3. Free Trials &amp; Paid Memberships</h5>
+          <ul>
+            <li>New participants may attend up to 2 Free Trial Classes before purchasing a paid membership plan.</li>
+            <li>Paid memberships (Monthly, Quarterly, or Annual) are valid strictly for the duration selected at checkout and begin from the date of batch activation.</li>
+            <li>Each membership is for one individual participant only and cannot be shared, transferred, or resold to another person.</li>
+          </ul>
+
+          <h5>4. Payments &amp; Pricing</h5>
+          <ul>
+            <li>All membership fees must be paid in advance via the official payment methods provided on this website (Razorpay online checkout or verified UPI/payment links).</li>
+            <li>Prices are listed in Indian Rupees (INR), and international card payments are processed through Razorpay subject to applicable currency conversion rates and bank fees.</li>
+          </ul>
+
+          <h5>5. Class Conduct &amp; Intellectual Property</h5>
+          <ul>
+            <li>Students must join sessions on time with a stable internet connection and maintain respectful conduct toward the instructor and fellow participants.</li>
+            <li>Recording, screen-capturing, downloading, or redistributing live Zoom sessions, audio instructions, or class materials without prior written permission from Deepak Pandey is strictly prohibited.</li>
+          </ul>
+
+          <h5>6. Schedule Changes &amp; Holidays</h5>
+          <ul>
+            <li>While classes run regularly as scheduled, Deepak Pandey reserves the right to reschedule or adjust batch timings due to festivals, emergencies, or technical disruptions, with prior notice sent via WhatsApp or email.</li>
+          </ul>
+
+          <h5>7. Refund &amp; Cancellation Policy</h5>
+          <ul>
+            <li>Because students are offered 2 Free Trial Classes to experience the teaching style beforehand, membership fees are non-refundable and non-transferable once a paid plan is activated and Zoom access links are issued.</li>
+            <li>In the event of a duplicate transaction or technical payment failure where funds are debited without enrollment confirmation, a full refund will be processed to the original payment method within 5–7 business days.</li>
+          </ul>
+
+          <h5>8. Governing Law</h5>
+          <ul>
+            <li>These Terms &amp; Conditions are governed by and construed in accordance with the laws of India. Any disputes arising from these services shall be subject to the jurisdiction of courts in Uttarakhand, India.</li>
+          </ul>
+
+          <h5>9. Contact Information</h5>
+          <p>For questions regarding memberships, schedules, or support, contact Deepak Pandey via the official WhatsApp support button on this website.</p>
+        </article>
+
+        <!-- Policy 2: Privacy Policy -->
+        <article class="policy-section" data-policy-panel="privacy" hidden>
+          <h4>Privacy Policy — Yoga Classes by Deepak Pandey</h4>
+          <h5>1. Information We Collect</h5>
+          <p>When you claim your 2 Free Trial Classes Pass, submit an inquiry, or enroll in a membership, we collect only your <strong>name</strong>, <strong>email address</strong>, <strong>phone/WhatsApp number</strong>, preferred batch timing, and payment transaction reference IDs.</p>
+          <h5>2. How We Use Your Information</h5>
+          <p>Your information is used strictly for class scheduling, sending Zoom joining links, sharing class updates or batch adjustments, and providing enrollment and member support.</p>
+          <h5>3. Payment Security</h5>
+          <p>All card, UPI, and net banking credentials are processed securely via <strong>Razorpay</strong> using encrypted payment infrastructure. Card numbers, CVVs, or UPI PINs are never collected or stored on our servers.</p>
+          <h5>4. Zero Data Selling</h5>
+          <p>We respect your privacy. Your personal contact details are never sold, rented, or shared with third-party marketers or external advertisers.</p>
+        </article>
+
+        <!-- Policy 3: Refund & Cancellation Policy -->
+        <article class="policy-section" data-policy-panel="refund" hidden>
+          <h4>Refund &amp; Cancellation Policy</h4>
+          <h5>1. Try Before You Enroll</h5>
+          <p>Prospective students are offered <strong>2 Free Trial Classes</strong> prior to purchasing any paid membership so you can experience the teaching style, batch pace, and guidance firsthand.</p>
+          <h5>2. Non-Refundable Active Memberships</h5>
+          <p>Once a paid membership plan (Monthly, Quarterly, or Annual) is activated and class access / Zoom links are issued, membership fees are <strong>non-refundable and non-transferable</strong>.</p>
+          <h5>3. Duplicate Charges &amp; Payment Failures</h5>
+          <p>In the event of an accidental duplicate transaction or a technical payment failure where funds are debited without enrollment confirmation, a full refund will be processed back to the original payment method within <strong>5–7 business days</strong>.</p>
+        </article>
+
+        <!-- Policy 4: Service Delivery Policy -->
+        <article class="policy-section" data-policy-panel="delivery" hidden>
+          <h4>Service Delivery Policy</h4>
+          <h5>1. Digital Live-Instruction Service</h5>
+          <p>Yoga Classes by Deepak Pandey provides live online yoga, pranayama, and holistic wellness instruction via Zoom. This is a <strong>100% digital service</strong>; no physical goods or shipments are dispatched.</p>
+          <h5>2. Access &amp; Delivery Timeline</h5>
+          <p>Upon successful payment confirmation, members receive their batch schedule confirmation and live Zoom joining links via <strong>WhatsApp and/or email within 2–4 hours</strong> (and always before the next scheduled Morning or Evening batch in Indian Standard Time — IST).</p>
+        </article>
+
+        <!-- Policy 5: Contact & Support -->
+        <article class="policy-section" data-policy-panel="contact" hidden>
+          <h4>Contact &amp; Support</h4>
+          <p>Have questions about enrollment, international card payments, batch timings, or refund support for technical payment issues?</p>
+          <div class="policy-contact-card">
+            <p><strong>Instructor &amp; Support Lead:</strong> Deepak Pandey</p>
+            <p><strong>Email:</strong> <a href="mailto:dp5818704@gmail.com">dp5818704@gmail.com</a></p>
+            <p><strong>WhatsApp Support:</strong> +91 82186 04984 (Mon–Sat, IST)</p>
+            <a href="https://wa.me/918218604984?text=Namaste%20Deepak%20ji!%20I%20need%20support%20regarding%20Yoga%20Classes." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              Message Deepak Pandey on WhatsApp
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="policy-modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="closePolicyFooterBtn">Close</button>
       </div>
     </div>
   </div>

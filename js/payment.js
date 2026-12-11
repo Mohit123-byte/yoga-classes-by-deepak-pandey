@@ -30,6 +30,13 @@
   const panelSuccess = document.getElementById("panelPaymentSuccess");
   const paymentTabs = document.querySelector(".payment-tabs");
 
+  const termsGateBox = document.getElementById("termsGateBox");
+  const termsAgreeCheckbox = document.getElementById("termsAgreeCheckbox");
+  const termsGateStatus = document.getElementById("termsGateStatus");
+  const monthlyRazorpayWrap = document.getElementById("monthlyRazorpayButtonWrap");
+  const upiQrWrapper = document.getElementById("upiQrWrapper");
+  const upiQrLockOverlay = document.getElementById("upiQrLockOverlay");
+
   const razorpayForm = document.getElementById("razorpayCheckoutForm");
   const checkoutErrorEl = document.getElementById("checkoutFormError");
   const razorpayNoticeEl = document.getElementById("razorpayStatusNotice");
@@ -76,6 +83,43 @@
     });
 
     return razorpayScriptPromise;
+  }
+
+  function setLinkLocked(linkEl, locked) {
+    if (!linkEl) return;
+    linkEl.classList.toggle("is-disabled-link", locked);
+    linkEl.setAttribute("aria-disabled", String(locked));
+    linkEl.setAttribute("tabindex", locked ? "-1" : "0");
+  }
+
+  function syncAgreementGate() {
+    const agreed = Boolean(termsAgreeCheckbox && termsAgreeCheckbox.checked);
+
+    if (termsGateBox) termsGateBox.classList.toggle("is-agreed", agreed);
+    if (termsGateStatus) {
+      termsGateStatus.textContent = agreed
+        ? "✓ Agreed — Razorpay & Direct UPI payment options unlocked."
+        : "Please check the box above to unlock Razorpay & UPI payment options.";
+    }
+
+    if (proceedBtn) {
+      proceedBtn.disabled = !agreed;
+      proceedBtn.classList.toggle("is-locked", !agreed);
+    }
+
+    if (monthlyRazorpayWrap) {
+      monthlyRazorpayWrap.classList.toggle("is-locked", !agreed);
+    }
+
+    if (upiQrWrapper) {
+      upiQrWrapper.classList.toggle("is-locked", !agreed);
+    }
+    if (upiQrLockOverlay) {
+      upiQrLockOverlay.hidden = agreed;
+    }
+
+    setLinkLocked(upiDeepLink, !agreed);
+    setLinkLocked(directPaymentLink, !agreed);
   }
 
   function switchPaymentTab(mode) {
@@ -141,11 +185,15 @@
     planTimingEl.textContent = plan.timing;
     planPriceEl.textContent = formatInr(plan.amountInr);
 
-    // Reset modal state
+    // Reset modal state & mandatory Terms agreement gate
     checkoutErrorEl.hidden = true;
     razorpayNoticeEl.hidden = true;
     panelSuccess.hidden = true;
     paymentTabs.hidden = false;
+    if (termsGateBox) termsGateBox.hidden = false;
+    if (termsAgreeCheckbox) termsAgreeCheckbox.checked = false;
+    if (monthlyRazorpayWrap) monthlyRazorpayWrap.hidden = plan.id !== "monthly-group";
+    syncAgreementGate();
     switchPaymentTab("razorpay");
 
     // Pre-fill from saved trial lead if available
@@ -170,9 +218,12 @@
   function closeCheckoutModal() {
     modal.hidden = true;
     document.body.style.overflow = "";
+    if (termsAgreeCheckbox) termsAgreeCheckbox.checked = false;
+    syncAgreementGate();
   }
 
   function showPaymentSuccess(plan, paymentId) {
+    if (termsGateBox) termsGateBox.hidden = true;
     paymentTabs.hidden = true;
     panelRazorpay.hidden = true;
     panelUpiFallback.hidden = true;
@@ -188,6 +239,12 @@
   async function handleRazorpaySubmit(event) {
     event.preventDefault();
     if (!activePlan) return;
+
+    if (!termsAgreeCheckbox || !termsAgreeCheckbox.checked) {
+      checkoutErrorEl.textContent = "Please agree to the Terms & Conditions and policies above before proceeding.";
+      checkoutErrorEl.hidden = false;
+      return;
+    }
 
     const name = document.getElementById("payName").value.trim();
     const email = document.getElementById("payEmail").value.trim();
@@ -276,7 +333,7 @@
       razorpayNoticeEl.textContent = "Serverless checkout endpoint is unavailable in static preview mode. Please use Direct UPI QR / Payment Link, or run via `netlify dev` / deploy on Netlify.";
       razorpayNoticeEl.hidden = false;
     } finally {
-      proceedBtn.disabled = false;
+      syncAgreementGate();
       proceedBtn.textContent = "Proceed to Razorpay Checkout";
     }
   }
@@ -286,12 +343,27 @@
     btn.addEventListener("click", () => openCheckoutModal(btn.dataset.planId));
   });
 
+  termsAgreeCheckbox?.addEventListener("change", () => {
+    checkoutErrorEl.hidden = true;
+    syncAgreementGate();
+  });
+
+  [upiDeepLink, directPaymentLink].forEach((link) => {
+    link?.addEventListener("click", (e) => {
+      if (!termsAgreeCheckbox || !termsAgreeCheckbox.checked) {
+        e.preventDefault();
+        showToast("Please agree to the Terms & Conditions above to unlock payment.");
+      }
+    });
+  });
+
   closeModalBtn?.addEventListener("click", closeCheckoutModal);
   modal?.addEventListener("click", (e) => {
     if (e.target === modal) closeCheckoutModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal && !modal.hidden) {
+    const policyModalEl = document.getElementById("policyModal");
+    if (e.key === "Escape" && modal && !modal.hidden && (!policyModalEl || policyModalEl.hidden)) {
       closeCheckoutModal();
     }
   });

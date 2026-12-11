@@ -550,6 +550,84 @@
     });
   }
 
+  // --------------------------------------------------------------------------
+  // Legal Policy & Support Modal (Footer & Checkout Policy Links)
+  // --------------------------------------------------------------------------
+  function initPolicyModals() {
+    const policyModal = document.getElementById("policyModal");
+    const checkoutModal = document.getElementById("checkoutModal");
+    const closeBtn = document.getElementById("closePolicyModal");
+    const closeFooterBtn = document.getElementById("closePolicyFooterBtn");
+    const titleEl = document.getElementById("policyModalTitle");
+    const scrollBody = document.getElementById("policyScrollBody");
+
+    if (!policyModal) return;
+
+    const POLICY_TITLES = {
+      terms: "Terms & Conditions — Yoga Classes by Deepak Pandey",
+      privacy: "Privacy Policy — Yoga Classes by Deepak Pandey",
+      refund: "Refund & Cancellation Policy",
+      delivery: "Service Delivery Policy",
+      contact: "Contact & Support — Yoga Classes by Deepak Pandey"
+    };
+
+    function selectPolicyTab(policyKey) {
+      const key = POLICY_TITLES[policyKey] ? policyKey : "terms";
+      if (titleEl) titleEl.textContent = POLICY_TITLES[key];
+
+      policyModal.querySelectorAll("[data-policy-tab]").forEach((tab) => {
+        const active = tab.getAttribute("data-policy-tab") === key;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+
+      policyModal.querySelectorAll("[data-policy-panel]").forEach((panel) => {
+        panel.hidden = panel.getAttribute("data-policy-panel") !== key;
+      });
+
+      if (scrollBody) scrollBody.scrollTop = 0;
+    }
+
+    function openPolicyModal(policyKey) {
+      selectPolicyTab(policyKey);
+      policyModal.hidden = false;
+      document.body.style.overflow = "hidden";
+      closeBtn?.focus();
+    }
+
+    function closePolicyModal() {
+      policyModal.hidden = true;
+      // Preserve overflow lock if checkout modal is still open underneath
+      if (!checkoutModal || checkoutModal.hidden) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-policy]");
+      if (!trigger) return;
+      e.preventDefault();
+      openPolicyModal(trigger.getAttribute("data-policy"));
+    });
+
+    policyModal.querySelectorAll("[data-policy-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        selectPolicyTab(tab.getAttribute("data-policy-tab"));
+      });
+    });
+
+    closeBtn?.addEventListener("click", closePolicyModal);
+    closeFooterBtn?.addEventListener("click", closePolicyModal);
+    policyModal.addEventListener("click", (e) => {
+      if (e.target === policyModal) closePolicyModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !policyModal.hidden) {
+        closePolicyModal();
+      }
+    });
+  }
+
   // Initialize Everything
   document.addEventListener("DOMContentLoaded", () => {
     initSeasonalTheme();
@@ -558,6 +636,7 @@
     initClickRipple();
     initContactLinks();
     initSocialAppLinks();
+    initPolicyModals();
     initMobileNav();
     initFreeTrials();
     initNewsFeed();
