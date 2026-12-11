@@ -3,12 +3,12 @@
  * Yoga Classes by Deepak Pandey — Main Application Logic
  * ============================================================================
  * Handles:
- * - Scroll-reveal animations & subtle breathing cue rotation
- * - Mobile responsive drawer navigation
- * - WhatsApp & studio contact link wiring
- * - 2 Free Trial Classes Pass form & on-screen pass confirmation
- * - News & Upcoming Workshops feed from `data/news.json` with category filters
- * - Inquiry & Trial Booking form submission + WhatsApp handoff
+ * - Country/Region selector + auto-detected visitor timezone with UTC offset
+ * - Dynamic WhatsApp scheduling CTAs with auto-filled Country & Timezone
+ * - Interactive 4-question WhatsApp preference form
+ * - Seasonal background theme & scroll-reveal / click-ripple animations
+ * - News & Upcoming Workshops feed (`data/news.json`) with category filters
+ * - Inquiry form, Legal Policy modals, and Instagram/LinkedIn native app links
  * ============================================================================
  */
 
@@ -16,33 +16,31 @@
   "use strict";
 
   const cfg = window.YOGA_CONFIG || {};
-  const TRIAL_STORAGE_KEY = "deepak_pandey_yoga_trial_lead";
 
-  // Fallback snapshot used only if `fetch('data/news.json')` fails (e.g., file:// preview)
   const FALLBACK_NEWS = {
     categories: ["All", "New Batch Announcements", "Wellness Tips", "Live Retreats"],
     items: [
       {
         id: "winter-sunrise-batch-jan",
         category: "New Batch Announcements",
-        displayDate: "Starts Jan 5, 2027 • 6:00 AM & 6:00 PM IST",
-        badge: "₹999 / month",
-        title: "January Morning & Evening Batches by Deepak Pandey",
-        summary: "Join Deepak Pandey for a refreshing 6-day-a-week live sadhana focusing on spinal mobility, core stability, and Nadi Shodhana breathwork.",
-        details: "Choose Morning (6:00 AM / 7:15 AM) or Evening (6:00 PM / 7:30 PM IST). Live on Zoom with HD class recordings included.",
-        ctaText: "Join ₹999 Batch",
-        ctaLink: "#membership"
+        displayDate: "Zoom & Google Meet • Scheduled to Fit Your Local Timezone",
+        badge: "Global Slots",
+        title: "Flexible Global Online Classes with Deepak Pandey",
+        summary: "Join RYT-500 & M.A. in Yoga instructor Deepak Pandey for live Ashtanga, Hatha, and Therapy Yoga from anywhere in the world.",
+        details: "1-on-1 Private and Live Group slots scheduled across India, USA, UK, Europe, UAE, and Australia timezones.",
+        ctaText: "Schedule on WhatsApp",
+        ctaLink: "#free-trials"
       },
       {
-        id: "rishikesh-spring-retreat",
+        id: "cabo-serai-south-goa",
         category: "Live Retreats",
-        displayDate: "Mar 19 – 22, 2027 • Tapovan, Rishikesh",
-        badge: "Early Bird Open",
-        title: "4-Day Himalayan Stillness & Breath Retreat — Rishikesh",
-        summary: "An intimate riverside immersion led by Deepak Pandey combining dawn Hatha flows, guided Pranayama, and sattvic meals.",
-        details: "Limited to 16 participants. Shared or private serene eco-stay included.",
-        ctaText: "Inquire for Retreat",
-        ctaLink: "#connect"
+        displayDate: "Ongoing • Cabo Serai Eco Resort, South Goa",
+        badge: "South Goa",
+        title: "Ocean-View Yoga & Wellness at Cabo Serai Eco Resort, South Goa",
+        summary: "Deepak Pandey serves as Resident Yoga Instructor at Cabo Serai Eco Resort in South Goa, teaching ocean-view Ashtanga, Hatha, and wellness sessions.",
+        details: "Connect on WhatsApp to inquire about private sessions in South Goa or live online training worldwide.",
+        ctaText: "Connect on WhatsApp",
+        ctaLink: "#free-trials"
       },
       {
         id: "tip-478-nervous-system",
@@ -50,9 +48,9 @@
         displayDate: "Wellness Guide • 4 min read",
         badge: "Pranayama",
         title: "5-Minute Evening Breathwork to Quiet Stress Before Sleep",
-        summary: "Discover how lengthening your exhalation via Chandra Bhedana and gentle Bhramari humming activates calm before bed.",
-        details: "Practice sitting upright in Sukhasana: inhale 4 counts, exhale 6–8 counts for 9 rounds.",
-        ctaText: "Claim 2 Free Classes",
+        summary: "Discover how lengthening your exhalation via Chandra Bhedana and gentle Bhramari humming activates the parasympathetic nervous system.",
+        details: "Practice sitting upright in Sukhasana with softened shoulders: inhale for 4 counts, exhale slowly for 6–8 counts for 9 rounds.",
+        ctaText: "Book Free Trial",
         ctaLink: "#free-trials"
       }
     ]
@@ -116,7 +114,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // Seasonal Background Theme (Auto-detects Spring/Summer/Autumn/Winter)
+  // Seasonal Background Theme
   // --------------------------------------------------------------------------
   function initSeasonalTheme() {
     const SEASONS = [
@@ -127,7 +125,7 @@
     ];
 
     function detectCalendarSeason() {
-      const month = new Date().getMonth(); // 0 = Jan ... 11 = Dec
+      const month = new Date().getMonth();
       if (month >= 2 && month <= 4) return "spring";
       if (month >= 5 && month <= 7) return "summer";
       if (month >= 8 && month <= 10) return "autumn";
@@ -159,27 +157,252 @@
   }
 
   // --------------------------------------------------------------------------
-  // WhatsApp & Contact Wiring
+  // Country / Region Detection, Live UTC Timezone & WhatsApp Template Builder
   // --------------------------------------------------------------------------
-  function buildWhatsappUrl(message) {
-    const cleanNum = (cfg.whatsappNumber || "918218604984").replace(/\D/g, "");
-    const text = message || cfg.defaultWhatsappGreeting || "Namaste Deepak ji!";
-    return `https://wa.me/${cleanNum}?text=${encodeURIComponent(text)}`;
+  function getBrowserTimezone() {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+    } catch (_) {
+      return "Asia/Kolkata";
+    }
   }
 
-  function initContactLinks() {
+  function getUtcOffsetLabel(ianaTz) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: ianaTz,
+        timeZoneName: "shortOffset"
+      }).formatToParts(new Date());
+      const tzPart = parts.find((p) => p.type === "timeZoneName")?.value || "UTC";
+      if (tzPart === "GMT" || tzPart === "UTC") return "UTC+00:00";
+      const match = tzPart.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+      if (!match) return tzPart;
+      const sign = match[1];
+      const hrs = match[2].padStart(2, "0");
+      const mins = (match[3] || "00").padStart(2, "0");
+      return `UTC${sign}${hrs}:${mins}`;
+    } catch (_) {
+      return "Local Time";
+    }
+  }
+
+  function formatClockForTimezone(ianaTz) {
+    try {
+      return new Date().toLocaleTimeString([], {
+        timeZone: ianaTz,
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZoneName: "short"
+      });
+    } catch (_) {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+  }
+
+  function detectInitialRegionCode(browserTz) {
+    if (/^Asia\/(Kolkata|Calcutta)$/i.test(browserTz)) return "IN";
+    if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana)/i.test(browserTz) || /^Pacific\/Honolulu$/i.test(browserTz)) {
+      return "US";
+    }
+    if (/^Europe\/London$/i.test(browserTz)) return "GB";
+    if (/^Europe\//i.test(browserTz)) return "EU";
+    if (/^Asia\/(Dubai|Riyadh|Qatar|Muscat|Kuwait|Bahrain)$/i.test(browserTz)) return "AE";
+    if (/^Australia\//i.test(browserTz)) return "AU";
+    return "INTL";
+  }
+
+  function buildWhatsappUrl(message) {
+    const cleanNum = (cfg.whatsappNumber || "918218604984").replace(/\D/g, "");
+    return `https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`;
+  }
+
+  function buildScheduledWhatsappMessage(countryName, tzWithOffset) {
+    return [
+      "Hi! Thank you for your interest in my online yoga classes.",
+      "",
+      "I'm Deepak Pandey, an RYT-500 registered Yoga Instructor from India.",
+      "",
+      "I offer both private one-to-one sessions and live group yoga classes through Zoom and Google Meet.",
+      "",
+      "I'd love to understand your preferences.",
+      "",
+      "1. Are you interested in private or group classes?",
+      "2. What is your current yoga experience level?",
+      `3. Which country and time zone are you in? (Detected: ${countryName} • ${tzWithOffset})`,
+      "4. What time would you prefer for your sessions?",
+      "",
+      "I'll share the available schedules and membership plans with you.",
+      "",
+      "Looking forward to practicing together!"
+    ].join("\n");
+  }
+
+  let activeRegionState = {
+    code: "IN",
+    name: "India",
+    currency: "INR",
+    timezone: "Asia/Kolkata",
+    utcOffset: "UTC+05:30",
+    isIndia: true
+  };
+
+  function initRegionAndTimezone() {
+    const regions = cfg.regions || {};
+    const currencies = cfg.currencies || {};
+    const browserTz = getBrowserTimezone();
+
+    const regionSelect = document.getElementById("countryRegionSelect");
+    const modalCountrySelect = document.getElementById("modalCountrySelect");
+    const regionTzText = document.getElementById("regionTimezoneText");
+    const regionLangText = document.getElementById("regionLanguageText");
+    const localTzNameEl = document.getElementById("localTimezoneName");
+    const clockEl = document.getElementById("localClockDisplay");
+    const heroTzEl = document.getElementById("heroTimezoneLabel");
+    const prefTzInput = document.getElementById("prefTimezone");
+    const inqBatchInput = document.getElementById("inqBatch");
     const floatingWa = document.getElementById("floatingWhatsapp");
-    const directWa = document.getElementById("directWhatsappLink");
+
+    function resolveTimezoneForRegion(regionObj) {
+      if (!regionObj) return browserTz;
+      if (regionObj.timezone === "AUTO") return browserTz;
+      if (regionObj.code === "US" && /^America\//i.test(browserTz)) return browserTz;
+      return regionObj.timezone;
+    }
+
+    function updateLiveClocks() {
+      const clockStr = formatClockForTimezone(activeRegionState.timezone);
+      if (clockEl) clockEl.textContent = clockStr;
+      if (heroTzEl) {
+        heroTzEl.textContent = `${activeRegionState.name}: ${activeRegionState.timezone} (${activeRegionState.utcOffset}) • ${clockStr}`;
+      }
+    }
+
+    function refreshAllWhatsappCtas() {
+      const tzFormatted = `${activeRegionState.timezone} (${activeRegionState.utcOffset})`;
+      const message = buildScheduledWhatsappMessage(activeRegionState.name, tzFormatted);
+      const waUrl = buildWhatsappUrl(message);
+
+      if (floatingWa) floatingWa.href = waUrl;
+      document.querySelectorAll(".whatsapp-schedule-cta").forEach((el) => {
+        el.setAttribute("href", waUrl);
+      });
+    }
+
+    function applyRegion(regionCode, broadcast = true) {
+      const region = regions[regionCode] || regions.INTL || {
+        code: "INTL",
+        name: "International / Other",
+        currency: "USD",
+        timezone: "AUTO",
+        language: "English",
+        isIndia: false
+      };
+
+      const resolvedTz = resolveTimezoneForRegion(region);
+      const utcOffset = getUtcOffsetLabel(resolvedTz);
+      const curMeta = currencies[region.currency] || { code: region.currency, symbol: "$" };
+
+      activeRegionState = {
+        code: region.code,
+        name: region.name,
+        currency: region.currency,
+        timezone: resolvedTz,
+        utcOffset,
+        language: region.language,
+        isIndia: Boolean(region.isIndia)
+      };
+      window.YOGA_APP_STATE = activeRegionState;
+
+      if (regionSelect && regionSelect.value !== region.code) regionSelect.value = region.code;
+      if (modalCountrySelect && modalCountrySelect.value !== region.code) modalCountrySelect.value = region.code;
+
+      const tzDisplay = `Your Local Timezone: ${resolvedTz} (${utcOffset})`;
+      if (regionTzText) regionTzText.textContent = tzDisplay;
+      if (localTzNameEl) localTzNameEl.textContent = tzDisplay;
+      if (regionLangText) {
+        regionLangText.textContent = `${curMeta.code} (${curMeta.symbol.trim()}) • ${region.language}`;
+      }
+
+      if (prefTzInput) {
+        prefTzInput.value = `${region.name} — ${resolvedTz} (${utcOffset})`;
+      }
+      if (inqBatchInput && !inqBatchInput.value) {
+        inqBatchInput.placeholder = `e.g., 7:00 AM (${resolvedTz})`;
+      }
+
+      updateLiveClocks();
+      refreshAllWhatsappCtas();
+
+      if (broadcast) {
+        window.dispatchEvent(new CustomEvent("yoga:regionchange", { detail: activeRegionState }));
+      }
+    }
+
+    const initialCode = detectInitialRegionCode(browserTz);
+    applyRegion(initialCode, true);
+
+    regionSelect?.addEventListener("change", () => {
+      applyRegion(regionSelect.value, true);
+      window.showYogaToast(`Region set to ${activeRegionState.name} (${activeRegionState.currency})`);
+    });
+
+    modalCountrySelect?.addEventListener("change", () => {
+      applyRegion(modalCountrySelect.value, true);
+    });
+
+    window.YOGA_SET_REGION = applyRegion;
+    setInterval(updateLiveClocks, 15000);
+  }
+
+  // --------------------------------------------------------------------------
+  // Contact Links & Interactive 4-Question WhatsApp Form
+  // --------------------------------------------------------------------------
+  function initContactLinks() {
     const directEmail = document.getElementById("directEmailLink");
     const yearEl = document.getElementById("currentYear");
 
-    if (floatingWa) floatingWa.href = buildWhatsappUrl();
-    if (directWa) directWa.href = buildWhatsappUrl("Namaste Deepak ji! I have a question about joining a Morning or Evening yoga batch.");
     if (directEmail && cfg.studioEmail) {
       directEmail.href = `mailto:${cfg.studioEmail}`;
       directEmail.textContent = cfg.studioEmail;
     }
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  function initWhatsappPreferencesForm() {
+    const form = document.getElementById("whatsappPrefsForm");
+    if (!form) return;
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const format = document.getElementById("prefFormat")?.value || "Live Group Yoga Classes";
+      const experience = document.getElementById("prefExperience")?.value || "Beginner";
+      const timezone = (document.getElementById("prefTimezone")?.value || "").trim()
+        || `${activeRegionState.name} — ${activeRegionState.timezone} (${activeRegionState.utcOffset})`;
+      const localTime = (document.getElementById("prefLocalTime")?.value || "").trim() || "Flexible";
+
+      const message = [
+        "Hi! Thank you for your interest in my online yoga classes.",
+        "",
+        "I'm Deepak Pandey, an RYT-500 registered Yoga Instructor from India.",
+        "",
+        "I offer both private one-to-one sessions and live group yoga classes through Zoom and Google Meet.",
+        "",
+        "Here are my preferences:",
+        "",
+        `1. Are you interested in private or group classes? — ${format}`,
+        `2. What is your current yoga experience level? — ${experience}`,
+        `3. Which country and time zone are you in? — ${timezone}`,
+        `4. What time would you prefer for your sessions? — ${localTime}`,
+        "",
+        "I'll share the available schedules and membership plans with you.",
+        "",
+        "Looking forward to practicing together!"
+      ].join("\n");
+
+      const waUrl = buildWhatsappUrl(message);
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      window.showYogaToast("Opening WhatsApp with your preferences...");
+    });
   }
 
   // --------------------------------------------------------------------------
@@ -202,119 +425,6 @@
 
     mobileDrawer.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => setOpen(false));
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 2 Free Trial Classes Pass (Form -> Pass Confirmation -> WhatsApp)
-  // --------------------------------------------------------------------------
-  function initFreeTrials() {
-    const formWrap = document.getElementById("trialPassFormWrap");
-    const passConfirmation = document.getElementById("trialPassConfirmation");
-    const unlockForm = document.getElementById("trialUnlockForm");
-    const errorEl = document.getElementById("trialFormError");
-    const badgeEl = document.getElementById("trial2Badge");
-    const relockBtn = document.getElementById("relockDemoBtn");
-
-    const passVisitorNameEl = document.getElementById("passVisitorName");
-    const passBatchInfoEl = document.getElementById("passBatchInfo");
-    const passContactInfoEl = document.getElementById("passContactInfo");
-    const claimPassWhatsappBtn = document.getElementById("claimPassWhatsappBtn");
-
-    if (!unlockForm || !formWrap || !passConfirmation) return;
-
-    function showPassConfirmation(lead) {
-      const batch = lead.batch || "Morning: 6:00 AM – 7:00 AM IST";
-      passVisitorNameEl.textContent = lead.name;
-      passBatchInfoEl.textContent = batch;
-      passContactInfoEl.textContent = `${lead.email} • ${lead.whatsapp}`;
-
-      const waMsg = `Namaste Deepak ji! I just claimed my 2 Free Trial Classes Pass.\nName: ${lead.name}\nEmail: ${lead.email}\nWhatsApp: ${lead.whatsapp}\nPreferred Batch: ${batch}\nPlease share my free trial Zoom class link!`;
-      claimPassWhatsappBtn.href = buildWhatsappUrl(waMsg);
-
-      formWrap.hidden = true;
-      passConfirmation.hidden = false;
-      badgeEl.textContent = "Pass Confirmed";
-      badgeEl.classList.remove("pill-terracotta");
-      badgeEl.classList.add("pill-sage");
-    }
-
-    function showPassForm() {
-      passConfirmation.hidden = true;
-      formWrap.hidden = false;
-      badgeEl.textContent = "Claim Your Free Pass";
-      badgeEl.classList.remove("pill-sage");
-      badgeEl.classList.add("pill-terracotta");
-    }
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(TRIAL_STORAGE_KEY) || "null");
-      if (saved && saved.name && saved.email && saved.whatsapp) {
-        showPassConfirmation(saved);
-      }
-    } catch (_) {}
-
-    unlockForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = document.getElementById("leadName").value.trim();
-      const email = document.getElementById("leadEmail").value.trim();
-      const whatsapp = document.getElementById("leadWhatsapp").value.trim();
-      const batch = document.getElementById("leadBatch").value;
-
-      if (name.length < 2) {
-        errorEl.textContent = "Please enter your name.";
-        errorEl.hidden = false;
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errorEl.textContent = "Please enter a valid email address.";
-        errorEl.hidden = false;
-        return;
-      }
-      if (whatsapp.replace(/\D/g, "").length < 8) {
-        errorEl.textContent = "Please enter a valid WhatsApp number.";
-        errorEl.hidden = false;
-        return;
-      }
-
-      errorEl.hidden = true;
-
-      const leadData = {
-        name,
-        email,
-        whatsapp,
-        batch,
-        claimedAt: new Date().toISOString()
-      };
-
-      try {
-        localStorage.setItem(TRIAL_STORAGE_KEY, JSON.stringify(leadData));
-      } catch (_) {}
-
-      try {
-        const body = new URLSearchParams({
-          "form-name": "free-trial-unlock",
-          name,
-          email,
-          whatsapp,
-          batch
-        });
-        await fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: body.toString()
-        });
-      } catch (_) {}
-
-      showPassConfirmation(leadData);
-      window.showYogaToast(`Namaste ${name}! Your 2 Free Trial Classes Pass is ready.`);
-    });
-
-    relockBtn?.addEventListener("click", () => {
-      try {
-        localStorage.removeItem(TRIAL_STORAGE_KEY);
-      } catch (_) {}
-      showPassForm();
     });
   }
 
@@ -433,7 +543,8 @@
       const email = document.getElementById("inqEmail").value.trim();
       const whatsapp = document.getElementById("inqWhatsapp").value.trim();
       const interest = document.getElementById("inqInterest").value;
-      const preferredBatch = document.getElementById("inqBatch").value;
+      const preferredBatch = (document.getElementById("inqBatch").value || "").trim()
+        || `${activeRegionState.name} (${activeRegionState.timezone})`;
       const message = document.getElementById("inqMessage").value.trim();
 
       if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || whatsapp.replace(/\D/g, "").length < 8) {
@@ -463,7 +574,7 @@
 
       successNameEl.textContent = name;
       waHandoff.href = buildWhatsappUrl(
-        `Namaste Deepak ji! I'm ${name}. I just submitted an inquiry for "${interest}" (${preferredBatch}). ${message ? "Note: " + message : ""}`
+        `Namaste Deepak ji! I'm ${name} from ${activeRegionState.name} (${activeRegionState.timezone} ${activeRegionState.utcOffset}). I'm interested in "${interest}" (Preferred Time: ${preferredBatch}). ${message ? "Note: " + message : ""}`
       );
 
       form.hidden = true;
@@ -518,10 +629,7 @@
       link.href = webUrl;
 
       link.addEventListener("click", (e) => {
-        if (!isAndroid && !isIOS) {
-          // Desktop browsers open web URL cleanly in a new tab
-          return;
-        }
+        if (!isAndroid && !isIOS) return;
 
         e.preventDefault();
 
@@ -533,7 +641,6 @@
           return;
         }
 
-        // iOS: try native app scheme first, then fall back to web URL if app didn't open
         const appScheme = platform === "instagram"
           ? `instagram://user?username=${encodeURIComponent(instagramUser)}`
           : `linkedin://in/${encodeURIComponent(linkedinSlug)}`;
@@ -597,7 +704,6 @@
 
     function closePolicyModal() {
       policyModal.hidden = true;
-      // Preserve overflow lock if checkout modal is still open underneath
       if (!checkoutModal || checkoutModal.hidden) {
         document.body.style.overflow = "";
       }
@@ -634,11 +740,12 @@
     observeReveals(document);
     initBreathCue();
     initClickRipple();
+    initRegionAndTimezone();
     initContactLinks();
+    initWhatsappPreferencesForm();
     initSocialAppLinks();
     initPolicyModals();
     initMobileNav();
-    initFreeTrials();
     initNewsFeed();
     initInquiryForm();
   });

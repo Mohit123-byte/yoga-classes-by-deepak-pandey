@@ -1,9 +1,9 @@
 /**
  * ============================================================================
- * Yoga Classes by Deepak Pandey — Easy Studio Configuration
+ * Yoga Classes by Deepak Pandey — Studio, Region & Multi-Currency Config
  * ============================================================================
  * Edit ONLY this file and `data/news.json` to customize your contact details,
- * UPI fallback, and membership tiers.
+ * UPI settings, country presets, and membership tiers.
  *
  * SECURITY NOTE: Never put secret API keys (like RAZORPAY_KEY_SECRET) here.
  * Keep secrets in Netlify Environment Variables for `netlify/functions/`.
@@ -17,7 +17,6 @@ window.YOGA_CONFIG = {
 
   // WhatsApp number with country code, digits only (91 + 10-digit Indian mobile)
   whatsappNumber: "918218604984",
-  defaultWhatsappGreeting: "Namaste Deepak ji! I visited Yoga Classes by Deepak Pandey and would love to join a trial / live batch.",
 
   // Social Profiles (mobile taps open directly in native Instagram / LinkedIn apps)
   social: {
@@ -28,15 +27,100 @@ window.YOGA_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // FALLBACK DIRECT PAYMENT LINK & UPI QR SETTINGS
-  // Used immediately if Razorpay API keys are not yet configured in Netlify,
-  // or when a student chooses "Direct UPI QR / Payment Link".
+  // FALLBACK DIRECT UPI QR SETTINGS (India INR Only)
   // --------------------------------------------------------------------------
   upi: {
-    upiId: "8218604984@pthdfc",
-    payeeName: "Yoga Classes by Deepak Pandey",
-    // Optional: Paste a Razorpay Payment Link (https://rzp.io/l/...) or PayTM/Instamojo link
+    upiId: "deepak-091@ybl",
+    payeeName: "Deepak Pandey",
     directPaymentLink: "https://rzp.io/l/deepak-pandey-yoga-demo"
+  },
+
+  // --------------------------------------------------------------------------
+  // SUPPORTED CURRENCY FORMATTING
+  // --------------------------------------------------------------------------
+  currencies: {
+    INR: { code: "INR", symbol: "₹", locale: "en-IN" },
+    USD: { code: "USD", symbol: "$", locale: "en-US" },
+    GBP: { code: "GBP", symbol: "£", locale: "en-GB" },
+    EUR: { code: "EUR", symbol: "€", locale: "en-IE" },
+    AED: { code: "AED", symbol: "AED ", locale: "en-AE" },
+    AUD: { code: "AUD", symbol: "A$", locale: "en-AU" }
+  },
+
+  // --------------------------------------------------------------------------
+  // COUNTRY / REGION PRESETS
+  // --------------------------------------------------------------------------
+  regions: {
+    IN: {
+      code: "IN",
+      flag: "🇮🇳",
+      name: "India",
+      currency: "INR",
+      timezone: "Asia/Kolkata",
+      timezoneLabel: "IST (Asia/Kolkata)",
+      language: "English / Hindi",
+      isIndia: true
+    },
+    US: {
+      code: "US",
+      flag: "🇺🇸",
+      name: "United States",
+      currency: "USD",
+      timezone: "America/New_York",
+      timezoneLabel: "US Eastern / Pacific",
+      language: "English",
+      isIndia: false
+    },
+    GB: {
+      code: "GB",
+      flag: "🇬🇧",
+      name: "United Kingdom",
+      currency: "GBP",
+      timezone: "Europe/London",
+      timezoneLabel: "GMT / BST (Europe/London)",
+      language: "English",
+      isIndia: false
+    },
+    EU: {
+      code: "EU",
+      flag: "🇪🇺",
+      name: "Europe",
+      currency: "EUR",
+      timezone: "Europe/Berlin",
+      timezoneLabel: "CET (Europe/Berlin)",
+      language: "English",
+      isIndia: false
+    },
+    AE: {
+      code: "AE",
+      flag: "🇦🇪",
+      name: "UAE / Middle East",
+      currency: "AED",
+      timezone: "Asia/Dubai",
+      timezoneLabel: "GST (Asia/Dubai)",
+      language: "English",
+      isIndia: false
+    },
+    AU: {
+      code: "AU",
+      flag: "🇦🇺",
+      name: "Australia",
+      currency: "AUD",
+      timezone: "Australia/Sydney",
+      timezoneLabel: "AEST (Australia/Sydney)",
+      language: "English",
+      isIndia: false
+    },
+    INTL: {
+      code: "INTL",
+      flag: "🌍",
+      name: "International / Other",
+      currency: "USD",
+      timezone: "AUTO",
+      timezoneLabel: "Local Browser Timezone",
+      language: "English",
+      isIndia: false
+    }
   },
 
   // --------------------------------------------------------------------------
@@ -46,23 +130,30 @@ window.YOGA_CONFIG = {
     "monthly-group": {
       id: "monthly-group",
       name: "Monthly Group Batch",
-      amountInr: 999,
       periodLabel: "/ month",
-      timing: "Morning (6:00 AM / 7:15 AM) & Evening (6:00 PM / 7:30 PM IST)"
+      timing: "1-on-1 Private & Live Group Sessions (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
+      amounts: { INR: 999, USD: 19, GBP: 15, EUR: 17, AED: 69, AUD: 29 }
     },
     "quarterly-transformation": {
       id: "quarterly-transformation",
       name: "Quarterly Transformation",
-      amountInr: 2499,
       periodLabel: "/ 3 months",
-      timing: "Mon–Sat Morning & Evening Batches + Sunday Restorative IST"
+      timing: "1-on-1 Private & Live Group Sessions (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
+      amounts: { INR: 2499, USD: 49, GBP: 39, EUR: 45, AED: 179, AUD: 75 }
+    },
+    "annual-mastery": {
+      id: "annual-mastery",
+      name: "Annual Wellness Pass",
+      periodLabel: "/ year",
+      timing: "1-on-1 Private & Live Group Sessions (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
+      amounts: { INR: 7999, USD: 149, GBP: 119, EUR: 139, AED: 549, AUD: 229 }
     },
     "personal-coaching": {
       id: "personal-coaching",
       name: "1-on-1 Personal Coaching",
-      amountInr: 4999,
       periodLabel: "/ month",
-      timing: "12 Private Live Sessions / month • Flexible Morning/Evening IST"
+      timing: "Private 1-on-1 Sessions (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
+      amounts: { INR: 4999, USD: 89, GBP: 75, EUR: 85, AED: 329, AUD: 139 }
     }
   }
 };

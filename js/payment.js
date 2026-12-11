@@ -1,12 +1,15 @@
 /**
  * ============================================================================
- * Yoga Classes by Deepak Pandey — Membership Checkout & Payment Module
+ * Yoga Classes by Deepak Pandey — Multi-Currency Checkout & Payment Module
  * ============================================================================
  * Supports:
- * 1. Razorpay Checkout via Netlify Function (`/.netlify/functions/create-order`)
- *    + HMAC signature verification (`/.netlify/functions/verify-payment`).
- * 2. Instant Fallback: Direct UPI QR Code, Copy UPI ID, `upi://pay` deep link,
- *    Direct Payment Link, and WhatsApp payment confirmation.
+ * 1. 6 Currencies (INR, USD, GBP, EUR, AED, AUD) synced with Country Selector
+ * 2. India vs International payment visibility:
+ *    - India (INR): Shows both Razorpay (Card/NetBanking/UPI) & Direct UPI QR (deepak-091@ybl)
+ *    - International (non-India): Defaults directly to International Card (Razorpay) and hides India-only UPI QR
+ * 3. Required customer details (Name, Email, WhatsApp with country code) passed
+ *    into Razorpay Checkout `prefill` (required for International Cards)
+ * 4. Mandatory Terms & Conditions checkbox lock
  * ============================================================================
  */
 
@@ -15,6 +18,9 @@
 
   const cfg = window.YOGA_CONFIG || {};
   let activePlan = null;
+  let currentCurrency = "INR";
+  let currentCountryCode = "IN";
+  let isIndiaRegion = true;
   let razorpayScriptPromise = null;
 
   const modal = document.getElementById("checkoutModal");
@@ -22,6 +28,11 @@
   const planNameEl = document.getElementById("checkoutPlanName");
   const planTimingEl = document.getElementById("checkoutPlanTiming");
   const planPriceEl = document.getElementById("checkoutPlanPrice");
+
+  const payNameInput = document.getElementById("payName");
+  const payEmailInput = document.getElementById("payEmail");
+  const payWhatsappInput = document.getElementById("payWhatsapp");
+  const customerFieldsWrap = document.getElementById("checkoutCustomerFields");
 
   const tabRazorpay = document.getElementById("tabRazorpay");
   const tabUpiFallback = document.getElementById("tabUpiFallback");
@@ -36,12 +47,13 @@
   const monthlyRazorpayWrap = document.getElementById("monthlyRazorpayButtonWrap");
   const upiQrWrapper = document.getElementById("upiQrWrapper");
   const upiQrLockOverlay = document.getElementById("upiQrLockOverlay");
+  const checkoutCardHint = document.getElementById("checkoutCardHint");
+  const switchToUpiLink = document.getElementById("switchToUpiLink");
 
   const razorpayForm = document.getElementById("razorpayCheckoutForm");
   const checkoutErrorEl = document.getElementById("checkoutFormError");
   const razorpayNoticeEl = document.getElementById("razorpayStatusNotice");
   const proceedBtn = document.getElementById("proceedRazorpayBtn");
-  const switchToUpiLink = document.getElementById("switchToUpiLink");
 
   const upiQrContainer = document.getElementById("upiQrCode");
   const upiAmountLabel = document.getElementById("upiAmountLabel");
@@ -54,19 +66,115 @@
   const successDetailsEl = document.getElementById("paymentSuccessDetails");
   const postPaymentWhatsapp = document.getElementById("postPaymentWhatsapp");
 
+  const currencyButtons = document.querySelectorAll("[data-currency]");
+
   function showToast(msg) {
     if (typeof window.showYogaToast === "function") {
       window.showYogaToast(msg);
     }
   }
 
-  function formatInr(amount) {
-    return "₹" + Number(amount).toLocaleString("en-IN");
+  function getCurrencyMeta(currencyCode) {
+    return (cfg.currencies && cfg.currencies[currencyCode]) || { code: currencyCode, symbol: "$", locale: "en-US" };
+  }
+
+  function getPlanAmount(plan, currencyCode) {
+    if (!plan || !plan.amounts) return 0;
+    return plan.amounts[currencyCode] ?? plan.amounts.USD ?? plan.amounts.INR ?? 0;
+  }
+
+  function formatMoney(amount, currencyCode) {
+    const meta = getCurrencyMeta(currencyCode);
+    return meta.symbol + Number(amount).toLocaleString(meta.locale);
   }
 
   function buildWhatsappUrl(message) {
-    const num = (cfg.whatsappNumber || "").replace(/\D/g, "");
+    const num = (cfg.whatsappNumber || "918218604984").replace(/\D/g, "");
     return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
+  }
+
+  function syncPaymentMethodVisibility() {
+    const showUpi = isIndiaRegion && currentCurrency === "INR";
+
+    if (tabRazorpay) {
+      tabRazorpay.textContent = showUpi
+        ? "Pay via Card / NetBanking / UPI (Razorpay)"
+        : "International Credit / Debit Card (Razorpay)";
+    }
+
+    if (tabUpiFallback) {
+      tabUpiFallback.hidden = !showUpi;
+      tabUpiFallback.textContent = "Direct UPI QR (deepak-091@ybl)";
+    }
+
+    if (switchToUpiLink) {
+      switchToUpiLink.hidden = !showUpi;
+    }
+
+    if (checkoutCardHint) {
+      checkoutCardHint.firstChild.textContent = showUpi
+        ? "Supports UPI apps, Visa/Mastercard/RuPay, and Indian NetBanking. "
+        : "Supports International Credit & Debit Cards (Visa, Mastercard, Amex) in your selected currency.";
+    }
+
+    if (!showUpi) {
+      switchPaymentTab("razorpay");
+    }
+  }
+
+  function updateAllPricingDisplays() {
+    currencyButtons.forEach((btn) => {
+      const isActive = btn.getAttribute("data-currency") === currentCurrency;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    const curMeta = getCurrencyMeta(currentCurrency);
+    document.querySelectorAll("[data-plan-price]").forEach((priceWrap) => {
+      const planId = priceWrap.getAttribute("data-plan-price");
+      const plan = cfg.plans && cfg.plans[planId];
+      if (!plan) return;
+      const amt = getPlanAmount(plan, currentCurrency);
+      const curEl = priceWrap.querySelector(".currency");
+      const amtEl = priceWrap.querySelector(".amount");
+      if (curEl) curEl.textContent = curMeta.symbol;
+      if (amtEl) amtEl.textContent = Number(amt).toLocaleString(curMeta.locale);
+    });
+
+    if (activePlan) {
+      const amount = getPlanAmount(activePlan, currentCurrency);
+      if (planPriceEl) planPriceEl.textContent = formatMoney(amount, currentCurrency);
+      if (proceedBtn) {
+        const prefix = isIndiaRegion && currentCurrency === "INR"
+          ? "Pay Online via Card / NetBanking / UPI"
+          : "Pay with International Card";
+        proceedBtn.textContent = `${prefix} (${formatMoney(amount, currentCurrency)})`;
+      }
+      if (monthlyRazorpayWrap) {
+        monthlyRazorpayWrap.hidden = !(isIndiaRegion && currentCurrency === "INR" && activePlan.id === "monthly-group");
+      }
+    }
+
+    syncPaymentMethodVisibility();
+  }
+
+  function setCurrencyFromQuickButton(nextCurrency) {
+    const currencyToRegion = {
+      INR: "IN",
+      USD: currentCountryCode === "US" ? "US" : "INTL",
+      GBP: "GB",
+      EUR: "EU",
+      AED: "AE",
+      AUD: "AU"
+    };
+    const targetRegion = currencyToRegion[nextCurrency] || "INTL";
+    if (typeof window.YOGA_SET_REGION === "function") {
+      window.YOGA_SET_REGION(targetRegion, true);
+    } else {
+      currentCurrency = nextCurrency;
+      isIndiaRegion = nextCurrency === "INR";
+      updateAllPricingDisplays();
+    }
   }
 
   function loadRazorpayCheckoutScript() {
@@ -85,6 +193,17 @@
     return razorpayScriptPromise;
   }
 
+  function hasValidCustomerDetails() {
+    const name = (payNameInput?.value || "").trim();
+    const email = (payEmailInput?.value || "").trim();
+    const whatsapp = (payWhatsappInput?.value || "").trim();
+    return (
+      name.length >= 2 &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+      whatsapp.replace(/\D/g, "").length >= 8
+    );
+  }
+
   function setLinkLocked(linkEl, locked) {
     if (!linkEl) return;
     linkEl.classList.toggle("is-disabled-link", locked);
@@ -93,37 +212,43 @@
   }
 
   function syncAgreementGate() {
+    const detailsReady = hasValidCustomerDetails();
     const agreed = Boolean(termsAgreeCheckbox && termsAgreeCheckbox.checked);
+    const unlocked = detailsReady && agreed;
 
-    if (termsGateBox) termsGateBox.classList.toggle("is-agreed", agreed);
+    if (termsGateBox) termsGateBox.classList.toggle("is-agreed", unlocked);
     if (termsGateStatus) {
-      termsGateStatus.textContent = agreed
-        ? "✓ Agreed — Razorpay & Direct UPI payment options unlocked."
-        : "Please check the box above to unlock Razorpay & UPI payment options.";
+      if (!agreed) {
+        termsGateStatus.textContent = "Please check the Terms & Conditions agreement box above to unlock payment.";
+      } else if (!detailsReady) {
+        termsGateStatus.textContent = "✓ Policy agreed — now enter your Full Name, valid Email, and WhatsApp number above to unlock payment.";
+      } else {
+        termsGateStatus.textContent = "✓ Details & policy agreement verified — payment options unlocked below.";
+      }
     }
 
     if (proceedBtn) {
-      proceedBtn.disabled = !agreed;
-      proceedBtn.classList.toggle("is-locked", !agreed);
+      proceedBtn.disabled = !unlocked;
+      proceedBtn.classList.toggle("is-locked", !unlocked);
     }
 
     if (monthlyRazorpayWrap) {
-      monthlyRazorpayWrap.classList.toggle("is-locked", !agreed);
+      monthlyRazorpayWrap.classList.toggle("is-locked", !unlocked);
     }
 
     if (upiQrWrapper) {
-      upiQrWrapper.classList.toggle("is-locked", !agreed);
+      upiQrWrapper.classList.toggle("is-locked", !unlocked);
     }
     if (upiQrLockOverlay) {
-      upiQrLockOverlay.hidden = agreed;
+      upiQrLockOverlay.hidden = unlocked;
     }
 
-    setLinkLocked(upiDeepLink, !agreed);
-    setLinkLocked(directPaymentLink, !agreed);
+    setLinkLocked(upiDeepLink, !unlocked);
+    setLinkLocked(directPaymentLink, !unlocked);
   }
 
   function switchPaymentTab(mode) {
-    const isRazorpay = mode === "razorpay";
+    const isRazorpay = mode === "razorpay" || !(isIndiaRegion && currentCurrency === "INR");
     tabRazorpay.classList.toggle("active", isRazorpay);
     tabRazorpay.setAttribute("aria-selected", String(isRazorpay));
     tabUpiFallback.classList.toggle("active", !isRazorpay);
@@ -135,12 +260,13 @@
 
   function renderUpiFallbackDetails(plan) {
     const upiCfg = cfg.upi || {};
-    const upiId = upiCfg.upiId || "8218604984@pthdfc";
-    const payeeName = upiCfg.payeeName || "Yoga Classes by Deepak Pandey";
+    const upiId = upiCfg.upiId || "deepak-091@ybl";
+    const payeeName = upiCfg.payeeName || "Deepak Pandey";
+    const inrAmount = getPlanAmount(plan, "INR");
     const note = `${plan.name} Membership`;
-    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(plan.amountInr)}&cu=INR&tn=${encodeURIComponent(note)}`;
+    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(inrAmount)}&cu=INR&tn=${encodeURIComponent(note)}`;
 
-    upiAmountLabel.textContent = formatInr(plan.amountInr);
+    upiAmountLabel.textContent = formatMoney(inrAmount, "INR");
     upiIdDisplay.textContent = upiId;
     upiDeepLink.href = upiUri;
 
@@ -151,10 +277,9 @@
       directPaymentLink.hidden = true;
     }
 
-    const confirmText = `Namaste! I have just completed the ${formatInr(plan.amountInr)} UPI payment for the "${plan.name}" plan. Sharing my screenshot here to receive the live Zoom link.`;
+    const confirmText = `Namaste Deepak ji! I have just completed the ${formatMoney(inrAmount, "INR")} UPI payment for the "${plan.name}" plan. Sharing my screenshot here to schedule my live Zoom / Google Meet link.`;
     upiWhatsappConfirm.href = buildWhatsappUrl(confirmText);
 
-    // Render crisp QR code if qrcode-generator loaded; otherwise clean SVG badge
     upiQrContainer.innerHTML = "";
     if (typeof window.qrcode === "function") {
       try {
@@ -171,7 +296,7 @@
     upiQrContainer.innerHTML = `
       <div style="text-align:center;font-size:0.78rem;color:#566258;padding:0.5rem;">
         <strong style="display:block;color:#3B5743;margin-bottom:0.25rem;">UPI Ready</strong>
-        Use "Open UPI App" or copy UPI ID below
+        Use "Open UPI App" or copy ${upiId}
       </div>
     `;
   }
@@ -183,36 +308,23 @@
     activePlan = plan;
     planNameEl.textContent = plan.name;
     planTimingEl.textContent = plan.timing;
-    planPriceEl.textContent = formatInr(plan.amountInr);
 
-    // Reset modal state & mandatory Terms agreement gate
     checkoutErrorEl.hidden = true;
     razorpayNoticeEl.hidden = true;
     panelSuccess.hidden = true;
     paymentTabs.hidden = false;
+    if (customerFieldsWrap) customerFieldsWrap.hidden = false;
     if (termsGateBox) termsGateBox.hidden = false;
     if (termsAgreeCheckbox) termsAgreeCheckbox.checked = false;
-    if (monthlyRazorpayWrap) monthlyRazorpayWrap.hidden = plan.id !== "monthly-group";
+
+    updateAllPricingDisplays();
+    renderUpiFallbackDetails(plan);
     syncAgreementGate();
     switchPaymentTab("razorpay");
 
-    // Pre-fill from saved trial lead if available
-    try {
-      const savedLead = JSON.parse(localStorage.getItem("deepak_pandey_yoga_trial_lead") || "null");
-      if (savedLead) {
-        if (!document.getElementById("payName").value) document.getElementById("payName").value = savedLead.name || "";
-        if (!document.getElementById("payEmail").value) document.getElementById("payEmail").value = savedLead.email || "";
-        if (!document.getElementById("payWhatsapp").value) document.getElementById("payWhatsapp").value = savedLead.whatsapp || "";
-      }
-    } catch (_) {
-      // Ignore storage errors
-    }
-
-    renderUpiFallbackDetails(plan);
-
     modal.hidden = false;
     document.body.style.overflow = "hidden";
-    document.getElementById("payName").focus();
+    payNameInput?.focus();
   }
 
   function closeCheckoutModal() {
@@ -222,17 +334,19 @@
     syncAgreementGate();
   }
 
-  function showPaymentSuccess(plan, paymentId) {
+  function showPaymentSuccess(plan, paymentId, paidCurrency) {
+    if (customerFieldsWrap) customerFieldsWrap.hidden = true;
     if (termsGateBox) termsGateBox.hidden = true;
     paymentTabs.hidden = true;
     panelRazorpay.hidden = true;
     panelUpiFallback.hidden = true;
     panelSuccess.hidden = false;
 
+    const amountPaid = formatMoney(getPlanAmount(plan, paidCurrency), paidCurrency);
     const refLine = paymentId ? `Payment Reference: ${paymentId}. ` : "";
-    successDetailsEl.textContent = `${refLine}Your enrollment in ${plan.name} (${formatInr(plan.amountInr)}) is confirmed. Check your email for the welcome kit and tap below to join your batch WhatsApp group.`;
+    successDetailsEl.textContent = `${refLine}Your enrollment in ${plan.name} (${amountPaid} ${paidCurrency}) is confirmed. Check your email or tap below to coordinate your local timezone schedule on WhatsApp.`;
     postPaymentWhatsapp.href = buildWhatsappUrl(
-      `Namaste! I just enrolled in ${plan.name} (Ref: ${paymentId || "Online"}). Please add me to the live batch WhatsApp group!`
+      `Namaste Deepak ji! I just enrolled in ${plan.name} (${amountPaid} ${paidCurrency}, Ref: ${paymentId || "Online"}). Please share my Zoom / Google Meet schedule!`
     );
   }
 
@@ -240,21 +354,22 @@
     event.preventDefault();
     if (!activePlan) return;
 
+    if (!hasValidCustomerDetails()) {
+      checkoutErrorEl.textContent = "Please enter your Full Name, valid Email Address, and WhatsApp Number (with country code).";
+      checkoutErrorEl.hidden = false;
+      return;
+    }
+
     if (!termsAgreeCheckbox || !termsAgreeCheckbox.checked) {
       checkoutErrorEl.textContent = "Please agree to the Terms & Conditions and policies above before proceeding.";
       checkoutErrorEl.hidden = false;
       return;
     }
 
-    const name = document.getElementById("payName").value.trim();
-    const email = document.getElementById("payEmail").value.trim();
-    const whatsapp = document.getElementById("payWhatsapp").value.trim();
-
-    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || whatsapp.replace(/\D/g, "").length < 8) {
-      checkoutErrorEl.textContent = "Please enter your valid name, email address, and WhatsApp number.";
-      checkoutErrorEl.hidden = false;
-      return;
-    }
+    const name = payNameInput.value.trim();
+    const email = payEmailInput.value.trim();
+    const whatsapp = payWhatsappInput.value.trim();
+    const selectedCurrency = currentCurrency;
 
     checkoutErrorEl.hidden = true;
     razorpayNoticeEl.hidden = true;
@@ -267,6 +382,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           planId: activePlan.id,
+          currency: selectedCurrency,
+          country: currentCountryCode,
           customer: { name, email, whatsapp }
         })
       });
@@ -275,13 +392,15 @@
 
       if (!res.ok || !data.orderId) {
         const fallbackMsg = data.configured === false
-          ? "Razorpay API keys are not configured yet on this deployment. Switching you to Direct UPI QR / Payment Link so you can pay right away."
-          : (data.error || "Unable to initialize Razorpay right now. You can use Direct UPI QR / Payment Link instead.");
+          ? (isIndiaRegion && selectedCurrency === "INR"
+              ? "Razorpay API keys are not configured yet on this deployment. Switching you to Direct UPI QR (deepak-091@ybl) so you can pay right away."
+              : `Razorpay API keys are not configured yet on this deployment. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Netlify to accept ${selectedCurrency} International Card payments.`)
+          : (data.error || "Unable to initialize Razorpay right now. Please try again or contact Deepak on WhatsApp.");
 
         razorpayNoticeEl.textContent = fallbackMsg;
         razorpayNoticeEl.hidden = false;
 
-        if (data.configured === false || res.status === 404) {
+        if ((data.configured === false || res.status === 404) && isIndiaRegion && selectedCurrency === "INR") {
           setTimeout(() => switchPaymentTab("upi"), 1300);
         }
         return;
@@ -292,7 +411,7 @@
       const options = {
         key: data.keyId,
         amount: data.amount,
-        currency: data.currency || "INR",
+        currency: data.currency || selectedCurrency,
         name: cfg.brandName || "Yoga Classes by Deepak Pandey",
         description: `${activePlan.name} (${activePlan.periodLabel})`,
         order_id: data.orderId,
@@ -311,36 +430,56 @@
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(response)
             });
-            const verifyData = await verifyRes.json().catch(() => ({}));
-            if (verifyRes.ok && verifyData.verified) {
-              showPaymentSuccess(activePlan, response.razorpay_payment_id);
-            } else {
-              showPaymentSuccess(activePlan, response.razorpay_payment_id);
-            }
+            await verifyRes.json().catch(() => ({}));
+            showPaymentSuccess(activePlan, response.razorpay_payment_id, selectedCurrency);
           } catch (_) {
-            showPaymentSuccess(activePlan, response.razorpay_payment_id);
+            showPaymentSuccess(activePlan, response.razorpay_payment_id, selectedCurrency);
           }
         }
       };
 
       const rzp = new window.Razorpay(options);
       rzp.on("payment.failed", function (resp) {
-        checkoutErrorEl.textContent = (resp.error && resp.error.description) || "Payment was cancelled or failed. Please try again or use Direct UPI QR.";
+        checkoutErrorEl.textContent = (resp.error && resp.error.description) || "Payment was cancelled or failed. Please try again.";
         checkoutErrorEl.hidden = false;
       });
       rzp.open();
     } catch (err) {
-      razorpayNoticeEl.textContent = "Serverless checkout endpoint is unavailable in static preview mode. Please use Direct UPI QR / Payment Link, or run via `netlify dev` / deploy on Netlify.";
+      razorpayNoticeEl.textContent = isIndiaRegion && selectedCurrency === "INR"
+        ? "Serverless checkout endpoint is unavailable in static preview mode. Use Direct UPI QR (deepak-091@ybl) or deploy on Netlify."
+        : "Serverless checkout endpoint is unavailable in static preview mode. Deploy on Netlify with Razorpay keys for live international card checkout.";
       razorpayNoticeEl.hidden = false;
     } finally {
       syncAgreementGate();
-      proceedBtn.textContent = "Proceed to Razorpay Checkout";
+      updateAllPricingDisplays();
     }
   }
+
+  // Sync with Country/Region changes dispatched by app.js
+  window.addEventListener("yoga:regionchange", (e) => {
+    const detail = e.detail || {};
+    currentCountryCode = detail.code || "IN";
+    currentCurrency = detail.currency || "INR";
+    isIndiaRegion = Boolean(detail.isIndia);
+    updateAllPricingDisplays();
+  });
 
   // Event Bindings
   document.querySelectorAll(".join-plan-btn").forEach((btn) => {
     btn.addEventListener("click", () => openCheckoutModal(btn.dataset.planId));
+  });
+
+  currencyButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setCurrencyFromQuickButton(btn.getAttribute("data-currency"));
+    });
+  });
+
+  [payNameInput, payEmailInput, payWhatsappInput].forEach((inputEl) => {
+    inputEl?.addEventListener("input", () => {
+      checkoutErrorEl.hidden = true;
+      syncAgreementGate();
+    });
   });
 
   termsAgreeCheckbox?.addEventListener("change", () => {
@@ -350,9 +489,9 @@
 
   [upiDeepLink, directPaymentLink].forEach((link) => {
     link?.addEventListener("click", (e) => {
-      if (!termsAgreeCheckbox || !termsAgreeCheckbox.checked) {
+      if (!hasValidCustomerDetails() || !termsAgreeCheckbox || !termsAgreeCheckbox.checked) {
         e.preventDefault();
-        showToast("Please agree to the Terms & Conditions above to unlock payment.");
+        showToast("Please enter your details and agree to the Terms & Conditions above to unlock payment.");
       }
     });
   });
@@ -382,4 +521,12 @@
       showToast(`UPI ID: ${upiText}`);
     }
   });
+
+  // Initialize from window.YOGA_APP_STATE if app.js ran first
+  if (window.YOGA_APP_STATE) {
+    currentCountryCode = window.YOGA_APP_STATE.code || "IN";
+    currentCurrency = window.YOGA_APP_STATE.currency || "INR";
+    isIndiaRegion = Boolean(window.YOGA_APP_STATE.isIndia);
+  }
+  updateAllPricingDisplays();
 })();

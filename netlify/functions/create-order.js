@@ -1,27 +1,33 @@
 /**
- * Netlify Serverless Function: Create Razorpay Order
+ * Netlify Serverless Function: Create Multi-Currency Razorpay Order
  * ---------------------------------------------------------------------------
  * Reads RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET strictly from `process.env`.
  * Never hardcode API secrets in frontend files.
  *
  * Endpoint: POST /.netlify/functions/create-order
- * Body:     { planId: "monthly-group" | "quarterly-transformation" | "personal-coaching", customer: { name, email, whatsapp } }
+ * Body:     { planId, currency: "INR"|"USD"|"GBP"|"EUR"|"AED"|"AUD", customer: { name, email, whatsapp } }
  */
 
 const PLANS = {
   "monthly-group": {
     name: "Monthly Group Batch",
-    amountPaise: 999 * 100
+    amounts: { INR: 999, USD: 19, GBP: 15, EUR: 17, AED: 69, AUD: 29 }
   },
   "quarterly-transformation": {
     name: "Quarterly Transformation",
-    amountPaise: 2499 * 100
+    amounts: { INR: 2499, USD: 49, GBP: 39, EUR: 45, AED: 179, AUD: 75 }
+  },
+  "annual-mastery": {
+    name: "Annual Wellness Pass",
+    amounts: { INR: 7999, USD: 149, GBP: 119, EUR: 139, AED: 549, AUD: 229 }
   },
   "personal-coaching": {
     name: "1-on-1 Personal Coaching",
-    amountPaise: 4999 * 100
+    amounts: { INR: 4999, USD: 89, GBP: 75, EUR: 85, AED: 329, AUD: 139 }
   }
 };
+
+const SUPPORTED_CURRENCIES = ["INR", "USD", "GBP", "EUR", "AED", "AUD"];
 
 function jsonResponse(statusCode, payload) {
   return {
@@ -62,19 +68,27 @@ exports.handler = async function (event) {
     return jsonResponse(400, { error: "Invalid JSON request body." });
   }
 
-  const { planId, customer = {} } = body;
+  const { planId, currency = "INR", country = "IN", customer = {} } = body;
   const plan = PLANS[planId];
 
   if (!plan) {
     return jsonResponse(400, { error: "Invalid membership plan selected." });
   }
 
+  const normalizedCurrency = String(currency || "INR").toUpperCase();
+  if (!SUPPORTED_CURRENCIES.includes(normalizedCurrency)) {
+    return jsonResponse(400, { error: `Unsupported currency: ${normalizedCurrency}` });
+  }
+
+  const majorAmount = plan.amounts[normalizedCurrency];
+  const amountSubunits = Math.round(majorAmount * 100);
+
   const customerName = String(customer.name || "").trim();
   const customerEmail = String(customer.email || "").trim();
   const customerWhatsapp = String(customer.whatsapp || "").trim();
 
   if (!customerName || !customerEmail || !customerWhatsapp) {
-    return jsonResponse(400, { error: "Customer name, email, and WhatsApp number are required." });
+    return jsonResponse(400, { error: "Full name, email address, and WhatsApp number are required." });
   }
 
   const authHeader = "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
@@ -88,13 +102,15 @@ exports.handler = async function (event) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        amount: plan.amountPaise,
-        currency: "INR",
+        amount: amountSubunits,
+        currency: normalizedCurrency,
         receipt,
         notes: {
           studio: "Yoga Classes by Deepak Pandey",
           planId,
           planName: plan.name,
+          currency: normalizedCurrency,
+          country: String(country || "IN"),
           studentName: customerName,
           studentEmail: customerEmail,
           studentWhatsapp: customerWhatsapp
