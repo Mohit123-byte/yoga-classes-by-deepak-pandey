@@ -50,6 +50,8 @@ const db = getFirestore(app);
 let currentUser = null;
 let authMode = "login";
 let pendingOrderToClaim = null;
+let pendingCheckoutPlanId = null;
+let pendingAutoSubmitCheckout = false;
 let cachedOrders = [];
 let cachedProfileMembership = null;
 
@@ -258,12 +260,48 @@ function initMemberUI() {
     }
   }
 
-  function closeAuthModal() {
+  function closeAuthModal(options = {}) {
     if (!authModal) return;
+    const { clearPending = true } = options;
+    if (clearPending) {
+      pendingCheckoutPlanId = null;
+      pendingAutoSubmitCheckout = false;
+    }
     authModal.hidden = true;
     const checkoutModal = document.getElementById("checkoutModal");
     if ((!checkoutModal || checkoutModal.hidden) && (!memberModal || memberModal.hidden)) {
       document.body.style.overflow = "";
+    }
+  }
+
+  /** Completes login/signup UI transitions and resumes any pending checkout. */
+  async function finishAuthSuccess(user, toastMessage) {
+    currentUser = user || null;
+    updateHeaderAuthUI();
+
+    let claimedOrder = false;
+    if (user && pendingOrderToClaim) {
+      await persistOrderForUser(user, pendingOrderToClaim);
+      pendingOrderToClaim = null;
+      claimedOrder = true;
+    }
+
+    const planIdToResume = pendingCheckoutPlanId;
+    const autoSubmitToResume = pendingAutoSubmitCheckout;
+    pendingCheckoutPlanId = null;
+    pendingAutoSubmitCheckout = false;
+
+    closeAuthModal({ clearPending: false });
+    showToast(toastMessage);
+
+    const checkoutModal = document.getElementById("checkoutModal");
+    if (claimedOrder && checkoutModal) {
+      checkoutModal.hidden = true;
+      openMemberDashboard();
+    } else if (planIdToResume && window.YOGA_CHECKOUT?.resumeAfterAuth) {
+      window.YOGA_CHECKOUT.resumeAfterAuth(planIdToResume, autoSubmitToResume);
+    } else if (!checkoutModal || checkoutModal.hidden) {
+      openMemberDashboard();
     }
   }
 
@@ -406,23 +444,7 @@ function initMemberUI() {
         cred = await signInWithEmailAndPassword(auth, email, password);
       }
 
-      let claimedOrder = false;
-      if (cred.user && pendingOrderToClaim) {
-        await persistOrderForUser(cred.user, pendingOrderToClaim);
-        pendingOrderToClaim = null;
-        claimedOrder = true;
-      }
-
-      closeAuthModal();
-      showToast(`Welcome, ${cred.user?.displayName || email}!`);
-
-      const checkoutModal = document.getElementById("checkoutModal");
-      if (claimedOrder && checkoutModal) {
-        checkoutModal.hidden = true;
-        openMemberDashboard();
-      } else if (!checkoutModal || checkoutModal.hidden) {
-        openMemberDashboard();
-      }
+      await finishAuthSuccess(cred.user, `Welcome, ${cred.user?.displayName || name || email}!`);
     } catch (err) {
       authFormError.textContent = err.message || "Authentication failed. Please check your credentials.";
       authFormError.hidden = false;
@@ -437,22 +459,7 @@ function initMemberUI() {
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
-      let claimedOrder = false;
-      if (result.user && pendingOrderToClaim) {
-        await persistOrderForUser(result.user, pendingOrderToClaim);
-        pendingOrderToClaim = null;
-        claimedOrder = true;
-      }
-      closeAuthModal();
-      showToast(`Signed in as ${result.user?.displayName || result.user?.email}`);
-
-      const checkoutModal = document.getElementById("checkoutModal");
-      if (claimedOrder && checkoutModal) {
-        checkoutModal.hidden = true;
-        openMemberDashboard();
-      } else if (!checkoutModal || checkoutModal.hidden) {
-        openMemberDashboard();
-      }
+      await finishAuthSuccess(result.user, `Signed in as ${result.user?.displayName || result.user?.email}`);
     } catch (err) {
       authFormError.textContent = err.message || "Google Sign-In was cancelled or failed.";
       authFormError.hidden = false;
@@ -464,6 +471,14 @@ function initMemberUI() {
     getCurrentUser: () => currentUser,
     openAuthModal,
     openMemberDashboard,
+    requireLoginForPlan: function (planId, autoSubmitRazorpay = false) {
+      pendingCheckoutPlanId = planId || null;
+      pendingAutoSubmitCheckout = Boolean(autoSubmitRazorpay);
+      openAuthModal({
+        mode: "login",
+        contextMessage: "Sign in or create an account to activate your membership and save your order history."
+      });
+    },
     handleVerifiedOrder: async function (orderRecord, customer) {
       if (currentUser && orderRecord) {
         await persistOrderForUser(currentUser, orderRecord);

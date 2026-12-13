@@ -297,9 +297,25 @@
     `;
   }
 
+  function prefillCustomerFromMember() {
+    const memberUser = window.YOGA_MEMBER?.getCurrentUser?.();
+    if (!memberUser) return;
+    if (payNameInput && !payNameInput.value && memberUser.displayName) {
+      payNameInput.value = memberUser.displayName;
+    }
+    if (payEmailInput && !payEmailInput.value && memberUser.email) {
+      payEmailInput.value = memberUser.email;
+    }
+  }
+
   function openCheckoutModal(planId) {
     const plan = (cfg.plans && cfg.plans[planId]) || null;
     if (!plan) return;
+
+    if (!window.YOGA_MEMBER?.getCurrentUser?.()) {
+      window.YOGA_MEMBER?.requireLoginForPlan?.(plan.id, false);
+      return;
+    }
 
     activePlan = plan;
     planNameEl.textContent = plan.name;
@@ -315,17 +331,7 @@
 
     updateAllPricingDisplays();
     renderUpiFallbackDetails(plan);
-
-    // Pre-fill Name & Email if user is already logged in
-    const memberUser = window.YOGA_MEMBER?.getCurrentUser?.();
-    if (memberUser) {
-      if (payNameInput && !payNameInput.value && memberUser.displayName) {
-        payNameInput.value = memberUser.displayName;
-      }
-      if (payEmailInput && !payEmailInput.value && memberUser.email) {
-        payEmailInput.value = memberUser.email;
-      }
-    }
+    prefillCustomerFromMember();
 
     syncAgreementGate();
     switchPaymentTab("razorpay");
@@ -366,6 +372,11 @@
   async function handleRazorpaySubmit(event) {
     event.preventDefault();
     if (!activePlan) return;
+
+    if (!window.YOGA_MEMBER?.getCurrentUser?.()) {
+      window.YOGA_MEMBER?.requireLoginForPlan?.(activePlan.id, true);
+      return;
+    }
 
     if (!hasValidCustomerDetails()) {
       checkoutErrorEl.textContent = "Please enter your Full Name, valid Email Address, and WhatsApp Number (with country code).";
@@ -579,4 +590,20 @@
     isIndiaRegion = Boolean(window.YOGA_APP_STATE.isIndia);
   }
   updateAllPricingDisplays();
+
+  window.YOGA_CHECKOUT = {
+    openCheckoutModal,
+    /** Opens checkout for the selected plan after authentication or resumes submission. */
+    resumeAfterAuth: function (planId, autoSubmit = false) {
+      if (!modal.hidden && activePlan && activePlan.id === planId) {
+        prefillCustomerFromMember();
+        syncAgreementGate();
+        if (autoSubmit && hasValidCustomerDetails() && termsAgreeCheckbox?.checked) {
+          razorpayForm?.requestSubmit?.();
+        }
+        return;
+      }
+      openCheckoutModal(planId);
+    }
+  };
 })();
