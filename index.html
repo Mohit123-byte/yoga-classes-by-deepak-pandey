@@ -92,6 +92,8 @@
         <a href="#membership">Memberships</a>
         <a href="#news">News</a>
         <a href="#connect">Connect</a>
+        <button type="button" class="btn btn-sm btn-outline" id="headerAuthBtn">Member Login</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="headerLogoutBtn" hidden>Logout</button>
         <a href="https://wa.me/919456109702" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary btn-shimmer whatsapp-schedule-cta">Book Free Trial</a>
       </nav>
 
@@ -118,6 +120,8 @@
         <a href="#membership">Membership Plans (INR / USD)</a>
         <a href="#news">News &amp; Workshops</a>
         <a href="#connect">Enquire &amp; Connect</a>
+        <button type="button" class="btn btn-outline btn-block" id="mobileAuthBtn">Member Login</button>
+        <button type="button" class="btn btn-ghost btn-block" id="mobileLogoutBtn" hidden>Logout</button>
         <a href="https://wa.me/919456109702" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block whatsapp-schedule-cta">Book Free Trial on WhatsApp</a>
       </nav>
     </div>
@@ -1111,9 +1115,177 @@
         <div class="success-badge">✓ Enrollment Confirmed</div>
         <h4>Welcome to Yoga Classes by Deepak Pandey!</h4>
         <p id="paymentSuccessDetails"></p>
-        <a id="postPaymentWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
-          Join Batch WhatsApp Group
-        </a>
+
+        <div class="post-payment-account-box" id="postPaymentAuthBox" hidden>
+          <p id="postPaymentAuthPrompt">
+            Save this order to your Member Dashboard to unlock your Zoom/Google Meet class link anytime:
+          </p>
+          <button type="button" class="btn btn-terracotta btn-block" id="postPaymentAuthBtn">
+            Create Account / Sign In with Checkout Email
+          </button>
+        </div>
+
+        <div class="post-payment-actions">
+          <button type="button" class="btn btn-outline btn-block" id="postPaymentDashboardBtn" hidden>
+            Open My Membership Dashboard
+          </button>
+          <a id="postPaymentWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+            Join Batch WhatsApp Group
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MEMBER AUTHENTICATION MODAL (EMAIL/PASSWORD + GOOGLE SIGN-IN)
+       ===================================================================== -->
+  <div
+    class="modal-backdrop modal-backdrop-auth"
+    id="authModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="authModalTitle"
+    hidden
+  >
+    <div class="modal-dialog auth-modal-dialog">
+      <button type="button" class="modal-close" id="closeAuthModal" aria-label="Close member login modal">
+        &times;
+      </button>
+
+      <div class="modal-header">
+        <span class="eyebrow">Member Account</span>
+        <h3 id="authModalTitle">Member Login</h3>
+      </div>
+
+      <div class="razorpay-notice" id="authContextNote" hidden></div>
+
+      <div class="payment-tabs auth-mode-tabs" role="tablist" aria-label="Choose Sign In or Create Account">
+        <button type="button" class="payment-tab active" id="authTabLogin" role="tab" aria-selected="true" data-auth-mode="login">
+          Sign In
+        </button>
+        <button type="button" class="payment-tab" id="authTabSignup" role="tab" aria-selected="false" data-auth-mode="signup">
+          Create Account
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-google btn-block" id="googleSignInBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.46H12v4.65h6.46a5.52 5.52 0 0 1-2.4 3.62v3.01h3.88c2.27-2.09 3.58-5.17 3.58-8.82Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3.01c-1.08.72-2.46 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.11A12 12 0 0 0 12 24Z"/>
+          <path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.27V6.62H1.26A12 12 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.01-3.11Z"/>
+          <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.11c.95-2.85 3.6-4.96 6.73-4.96Z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="quick-divider auth-divider"><span>or use email &amp; password</span></div>
+
+      <form id="authForm" novalidate>
+        <div class="form-group" id="authNameGroup" hidden>
+          <label for="authName">Full Name *</label>
+          <input type="text" id="authName" placeholder="Your full name" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="authEmail">Email Address *</label>
+          <input type="email" id="authEmail" required placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password *</label>
+          <input type="password" id="authPassword" required placeholder="At least 6 characters" autocomplete="current-password">
+        </div>
+
+        <p class="form-error" id="authFormError" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-block btn-shimmer" id="authSubmitBtn">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MEMBER DASHBOARD MODAL (MY MEMBERSHIP & ORDER HISTORY)
+       ===================================================================== -->
+  <div
+    class="modal-backdrop modal-backdrop-member"
+    id="memberModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="memberModalTitle"
+    hidden
+  >
+    <div class="modal-dialog member-modal-dialog">
+      <button type="button" class="modal-close" id="closeMemberModal" aria-label="Close member dashboard">
+        &times;
+      </button>
+
+      <div class="member-header-row">
+        <div>
+          <span class="eyebrow">My Membership</span>
+          <h3 id="memberModalTitle">Welcome, <span id="memberNameDisplay">Yogi</span></h3>
+          <p class="member-email-sub" id="memberEmailDisplay">—</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline" id="memberModalLogoutBtn">Logout</button>
+      </div>
+
+      <!-- Active Plan & Unlocked Class Access -->
+      <div class="member-active-card" id="memberActiveCard" hidden>
+        <div class="member-active-top">
+          <span class="pill pill-sage" id="memberPlanBadge">✓ Active Membership</span>
+          <span class="member-validity-text" id="memberValidityText">Valid until —</span>
+        </div>
+
+        <h4 id="memberActivePlanName">Monthly Group Batch</h4>
+        <div class="member-dates-row">
+          <span><strong>Purchased:</strong> <span id="memberPurchasedAt">—</span></span>
+          <span><strong>Valid Until:</strong> <span id="memberValidUntil">—</span></span>
+        </div>
+
+        <div class="member-schedule-note">
+          <strong>Your Local Timezone Schedule:</strong>
+          <span id="memberScheduleTz">Flexible 1-on-1 &amp; Group Slots in Your Local Time</span>
+        </div>
+
+        <div class="member-unlocked-actions">
+          <a id="memberLiveClassLink" href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+            Join Live Zoom / Google Meet Class
+          </a>
+          <a id="memberWhatsappGroupLink" href="https://wa.me/919456109702" target="_blank" rel="noopener noreferrer" class="btn btn-terracotta btn-sm">
+            Batch WhatsApp Group
+          </a>
+        </div>
+      </div>
+
+      <!-- No Active Plan Yet -->
+      <div class="member-empty-card" id="memberEmptyCard">
+        <div class="member-empty-text">
+          <strong>No Active Membership Plan Yet</strong>
+          <p>Choose a plan to unlock your Live Zoom / Google Meet class link, local timezone schedule, and batch WhatsApp group.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="memberChoosePlanBtn">
+          Choose a Membership Plan
+        </button>
+      </div>
+
+      <!-- Purchase & Order History Table -->
+      <div class="member-orders-section">
+        <h4>Purchase &amp; Order History</h4>
+        <p class="member-orders-empty" id="memberOrdersEmpty">No verified payments recorded under your account yet.</p>
+        <div class="member-orders-table-wrap" id="memberOrdersTableWrap" hidden>
+          <table class="member-orders-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Plan</th>
+                <th>Amount Paid</th>
+                <th>Razorpay Payment ID</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="memberOrdersBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -1310,8 +1482,9 @@ Looking forward to practicing together!</pre>
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <!-- App Modules -->
+  <!-- App Modules (config loads first; member.js uses Firebase v10+ Modular SDK) -->
   <script src="js/config.js" defer></script>
+  <script type="module" src="js/member.js"></script>
   <script src="js/payment.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>

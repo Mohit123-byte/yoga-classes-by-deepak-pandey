@@ -64,6 +64,10 @@
 
   const successDetailsEl = document.getElementById("paymentSuccessDetails");
   const postPaymentWhatsapp = document.getElementById("postPaymentWhatsapp");
+  const postPaymentAuthBox = document.getElementById("postPaymentAuthBox");
+  const postPaymentAuthBtn = document.getElementById("postPaymentAuthBtn");
+  const postPaymentDashboardBtn = document.getElementById("postPaymentDashboardBtn");
+  let lastVerifiedCustomer = null;
 
   const currencyButtons = document.querySelectorAll("[data-currency]");
 
@@ -311,6 +315,18 @@
 
     updateAllPricingDisplays();
     renderUpiFallbackDetails(plan);
+
+    // Pre-fill Name & Email if user is already logged in
+    const memberUser = window.YOGA_MEMBER?.getCurrentUser?.();
+    if (memberUser) {
+      if (payNameInput && !payNameInput.value && memberUser.displayName) {
+        payNameInput.value = memberUser.displayName;
+      }
+      if (payEmailInput && !payEmailInput.value && memberUser.email) {
+        payEmailInput.value = memberUser.email;
+      }
+    }
+
     syncAgreementGate();
     switchPaymentTab("razorpay");
 
@@ -326,13 +342,18 @@
     syncAgreementGate();
   }
 
-  function showPaymentSuccess(plan, paymentId, paidCurrency) {
+  function showPaymentSuccess(plan, paymentId, paidCurrency, customerInfo) {
     if (customerFieldsWrap) customerFieldsWrap.hidden = true;
     if (termsGateBox) termsGateBox.hidden = true;
     paymentTabs.hidden = true;
     panelRazorpay.hidden = true;
     panelUpiFallback.hidden = true;
     panelSuccess.hidden = false;
+
+    lastVerifiedCustomer = customerInfo || null;
+    const isLoggedIn = Boolean(window.YOGA_MEMBER?.getCurrentUser?.());
+    if (postPaymentAuthBox) postPaymentAuthBox.hidden = isLoggedIn;
+    if (postPaymentDashboardBtn) postPaymentDashboardBtn.hidden = !isLoggedIn;
 
     const amountPaid = formatMoney(getPlanAmount(plan, paidCurrency), paidCurrency);
     const refLine = paymentId ? `Payment Reference: ${paymentId}. ` : "";
@@ -416,17 +437,36 @@
           color: "#3F6A4E"
         },
         handler: async function (response) {
+          const memberUser = window.YOGA_MEMBER?.getCurrentUser?.();
+          const customerPayload = {
+            uid: memberUser?.uid || "",
+            name,
+            email,
+            whatsapp
+          };
+          const majorAmount = getPlanAmount(activePlan, selectedCurrency);
+
           try {
             const verifyRes = await fetch("/.netlify/functions/verify-payment", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(response)
+              body: JSON.stringify({
+                ...response,
+                planId: activePlan.id,
+                planName: activePlan.name,
+                amount: majorAmount,
+                currency: selectedCurrency,
+                customer: customerPayload
+              })
             });
-            await verifyRes.json().catch(() => ({}));
-            showPaymentSuccess(activePlan, response.razorpay_payment_id, selectedCurrency);
+            const verifyData = await verifyRes.json().catch(() => ({}));
+            if (verifyRes.ok && verifyData.verified && verifyData.orderRecord && window.YOGA_MEMBER?.handleVerifiedOrder) {
+              await window.YOGA_MEMBER.handleVerifiedOrder(verifyData.orderRecord, customerPayload);
+            }
           } catch (_) {
-            showPaymentSuccess(activePlan, response.razorpay_payment_id, selectedCurrency);
+            // Non-blocking fallback
           }
+          showPaymentSuccess(activePlan, response.razorpay_payment_id, selectedCurrency, customerPayload);
         }
       };
 
@@ -494,9 +534,27 @@
   });
   document.addEventListener("keydown", (e) => {
     const policyModalEl = document.getElementById("policyModal");
-    if (e.key === "Escape" && modal && !modal.hidden && (!policyModalEl || policyModalEl.hidden)) {
+    const authModalEl = document.getElementById("authModal");
+    if (
+      e.key === "Escape" &&
+      modal &&
+      !modal.hidden &&
+      (!policyModalEl || policyModalEl.hidden) &&
+      (!authModalEl || authModalEl.hidden)
+    ) {
       closeCheckoutModal();
     }
+  });
+
+  postPaymentAuthBtn?.addEventListener("click", () => {
+    if (window.YOGA_MEMBER?.promptPostPaymentAccount) {
+      window.YOGA_MEMBER.promptPostPaymentAccount(lastVerifiedCustomer);
+    }
+  });
+
+  postPaymentDashboardBtn?.addEventListener("click", () => {
+    closeCheckoutModal();
+    window.YOGA_MEMBER?.openMemberDashboard?.();
   });
 
   tabRazorpay?.addEventListener("click", () => switchPaymentTab("razorpay"));

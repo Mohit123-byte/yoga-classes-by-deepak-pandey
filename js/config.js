@@ -52,6 +52,27 @@ window.YOGA_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
+  // MEMBER CLASSROOM & WHATSAPP GROUP LINKS (Unlocked for Active Members)
+  // --------------------------------------------------------------------------
+  memberLinks: {
+    liveClassUrl: "https://meet.google.com/new",
+    whatsappGroupUrl: "https://wa.me/919456109702?text=Namaste%20Deepak%20ji!%20I%20am%20an%20active%20member%20and%20would%20like%20to%20join%20the%20Batch%20WhatsApp%20Group."
+  },
+
+  // --------------------------------------------------------------------------
+  // FIREBASE WEB CONFIG (v10+ Modular SDK — Auth + Firestore)
+  // --------------------------------------------------------------------------
+  firebaseConfig: {
+    apiKey: "AIzaSyBbPfTWT3_lNmc-Q3s5IaKdL9NYfU2ylNs",
+    authDomain: "yoga-classes-deepak-pandey.firebaseapp.com",
+    projectId: "yoga-classes-deepak-pandey",
+    storageBucket: "yoga-classes-deepak-pandey.firebasestorage.app",
+    messagingSenderId: "358632240727",
+    appId: "1:358632240727:web:45c3c4e566ab5fead45512",
+    measurementId: "G-VCBTMW7RBC"
+  },
+
+  // --------------------------------------------------------------------------
   // FALLBACK DIRECT UPI QR SETTINGS (India INR Only)
   // --------------------------------------------------------------------------
   upi: {
