@@ -78,7 +78,17 @@
   }
 
   function getCurrencyMeta(currencyCode) {
-    return (cfg.currencies && cfg.currencies[currencyCode]) || { code: currencyCode, symbol: "$", locale: "en-US" };
+    return (cfg.currencies && cfg.currencies[currencyCode]) || { code: currencyCode, symbol: "$", locale: "en-US", position: "before" };
+  }
+
+  function getPlanDisplayName(plan, currencyCode) {
+    if (!plan) return "";
+    return currencyCode !== "INR" && plan.intlName ? plan.intlName : plan.name;
+  }
+
+  function getPlanPeriodLabel(plan, currencyCode) {
+    if (!plan) return "";
+    return currencyCode !== "INR" && plan.intlPeriodLabel ? plan.intlPeriodLabel : (plan.periodLabel || "");
   }
 
   function getPlanAmount(plan, currencyCode) {
@@ -86,9 +96,23 @@
     return plan.amounts[currencyCode] ?? plan.amounts.USD ?? plan.amounts.INR ?? 0;
   }
 
+  function formatNumberDisplay(amount, currencyCode) {
+    const meta = getCurrencyMeta(currencyCode);
+    const num = Number(amount);
+    const decimals = Number.isInteger(num) ? 0 : 2;
+    return num.toLocaleString(meta.locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
   function formatMoney(amount, currencyCode) {
     const meta = getCurrencyMeta(currencyCode);
-    return meta.symbol + Number(amount).toLocaleString(meta.locale);
+    const formatted = formatNumberDisplay(amount, currencyCode);
+    if (meta.position === "after") {
+      return `${formatted} ${meta.symbol}`;
+    }
+    return `${meta.symbol}${formatted}`;
   }
 
   function buildWhatsappUrl(message) {
@@ -125,6 +149,15 @@
     }
   }
 
+  function resolveCompatiblePlan(plan, currencyCode) {
+    if (!plan || !plan.amounts) return plan;
+    if (typeof plan.amounts[currencyCode] === "number") return plan;
+    if (plan.id === "private-single" && currencyCode === "INR") {
+      return cfg.plans?.["personal-coaching"] || plan;
+    }
+    return cfg.plans?.["monthly-group"] || plan;
+  }
+
   function updateAllPricingDisplays() {
     currencyButtons.forEach((btn) => {
       const isActive = btn.getAttribute("data-currency") === currentCurrency;
@@ -132,20 +165,48 @@
       btn.setAttribute("aria-pressed", String(isActive));
     });
 
+    const isInr = currentCurrency === "INR";
+    const pricingGrid = document.getElementById("pricingGrid");
+    if (pricingGrid) {
+      pricingGrid.classList.toggle("pricing-grid-4", isInr);
+      pricingGrid.classList.toggle("pricing-grid-intl", !isInr);
+    }
+
+    document.querySelectorAll("[data-plan-scope]").forEach((cardEl) => {
+      const scope = cardEl.getAttribute("data-plan-scope");
+      if (scope === "inr") cardEl.hidden = !isInr;
+      else if (scope === "intl") cardEl.hidden = isInr;
+      else cardEl.hidden = false;
+    });
+
+    document.querySelectorAll("[data-plan-title]").forEach((titleEl) => {
+      const planId = titleEl.getAttribute("data-plan-title");
+      const plan = cfg.plans && cfg.plans[planId];
+      if (plan) titleEl.textContent = getPlanDisplayName(plan, currentCurrency);
+    });
+
     const curMeta = getCurrencyMeta(currentCurrency);
     document.querySelectorAll("[data-plan-price]").forEach((priceWrap) => {
       const planId = priceWrap.getAttribute("data-plan-price");
       const plan = cfg.plans && cfg.plans[planId];
-      if (!plan) return;
+      if (!plan || typeof plan.amounts?.[currentCurrency] !== "number") return;
       const amt = getPlanAmount(plan, currentCurrency);
       const curEl = priceWrap.querySelector(".currency");
       const amtEl = priceWrap.querySelector(".amount");
-      if (curEl) curEl.textContent = curMeta.symbol;
-      if (amtEl) amtEl.textContent = Number(amt).toLocaleString(curMeta.locale);
+      const periodEl = priceWrap.querySelector(".period");
+      if (curEl) {
+        curEl.textContent = curMeta.symbol;
+        curEl.classList.toggle("is-after", curMeta.position === "after");
+      }
+      if (amtEl) amtEl.textContent = formatNumberDisplay(amt, currentCurrency);
+      if (periodEl) periodEl.textContent = getPlanPeriodLabel(plan, currentCurrency);
     });
 
     if (activePlan) {
+      activePlan = resolveCompatiblePlan(activePlan, currentCurrency);
       const amount = getPlanAmount(activePlan, currentCurrency);
+      if (planNameEl) planNameEl.textContent = getPlanDisplayName(activePlan, currentCurrency);
+      if (planTimingEl) planTimingEl.textContent = activePlan.timing;
       if (planPriceEl) planPriceEl.textContent = formatMoney(amount, currentCurrency);
       if (proceedBtn) {
         const prefix = isIndiaRegion && currentCurrency === "INR"
@@ -309,8 +370,9 @@
   }
 
   function openCheckoutModal(planId) {
-    const plan = (cfg.plans && cfg.plans[planId]) || null;
+    let plan = (cfg.plans && cfg.plans[planId]) || null;
     if (!plan) return;
+    plan = resolveCompatiblePlan(plan, currentCurrency);
 
     if (!window.YOGA_MEMBER?.getCurrentUser?.()) {
       window.YOGA_MEMBER?.requireLoginForPlan?.(plan.id, false);
@@ -318,7 +380,7 @@
     }
 
     activePlan = plan;
-    planNameEl.textContent = plan.name;
+    planNameEl.textContent = getPlanDisplayName(plan, currentCurrency);
     planTimingEl.textContent = plan.timing;
 
     checkoutErrorEl.hidden = true;
@@ -362,10 +424,11 @@
     if (postPaymentDashboardBtn) postPaymentDashboardBtn.hidden = !isLoggedIn;
 
     const amountPaid = formatMoney(getPlanAmount(plan, paidCurrency), paidCurrency);
+    const displayPlanName = getPlanDisplayName(plan, paidCurrency);
     const refLine = paymentId ? `Payment Reference: ${paymentId}. ` : "";
-    successDetailsEl.textContent = `${refLine}Your enrollment in ${plan.name} (${amountPaid} ${paidCurrency}) is confirmed. Check your email or tap below to coordinate your local timezone schedule on WhatsApp.`;
+    successDetailsEl.textContent = `${refLine}Your enrollment in ${displayPlanName} (${amountPaid} ${paidCurrency}) is confirmed. Check your email or tap below to coordinate your local timezone schedule on WhatsApp.`;
     postPaymentWhatsapp.href = buildWhatsappUrl(
-      `Namaste Deepak ji! I just enrolled in ${plan.name} (${amountPaid} ${paidCurrency}, Ref: ${paymentId || "Online"}). Please share my Zoom / Google Meet schedule!`
+      `Namaste Deepak ji! I just enrolled in ${displayPlanName} (${amountPaid} ${paidCurrency}, Ref: ${paymentId || "Online"}). Please share my Zoom / Google Meet schedule!`
     );
   }
 
@@ -432,12 +495,15 @@
 
       await loadRazorpayCheckoutScript();
 
+      const selectedPlanName = getPlanDisplayName(activePlan, selectedCurrency);
+      const selectedPeriodLabel = getPlanPeriodLabel(activePlan, selectedCurrency);
+
       const options = {
         key: data.keyId,
         amount: data.amount,
         currency: data.currency || selectedCurrency,
         name: cfg.brandName || "Yoga Classes by Deepak Pandey",
-        description: `${activePlan.name} (${activePlan.periodLabel})`,
+        description: `${selectedPlanName} (${selectedPeriodLabel})`,
         order_id: data.orderId,
         prefill: {
           name,
@@ -464,7 +530,7 @@
               body: JSON.stringify({
                 ...response,
                 planId: activePlan.id,
-                planName: activePlan.name,
+                planName: selectedPlanName,
                 amount: majorAmount,
                 currency: selectedCurrency,
                 customer: customerPayload

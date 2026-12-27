@@ -26,11 +26,13 @@ import {
   getFirestore,
   doc,
   setDoc,
+  addDoc,
   getDoc,
   getDocs,
   collection,
   query,
-  where
+  where,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = (window.YOGA_CONFIG && window.YOGA_CONFIG.firebaseConfig) || {
@@ -88,9 +90,43 @@ function formatDate(isoStr) {
 
 function formatOrderAmount(amount, currency) {
   const cfg = getCfg();
-  const curMeta = (cfg.currencies && cfg.currencies[currency]) || { symbol: `${currency} `, locale: "en-US" };
-  return curMeta.symbol + Number(amount || 0).toLocaleString(curMeta.locale);
+  const curMeta = (cfg.currencies && cfg.currencies[currency]) || { symbol: `${currency} `, locale: "en-US", position: "before" };
+  const num = Number(amount || 0);
+  const decimals = Number.isInteger(num) ? 0 : 2;
+  const formatted = num.toLocaleString(curMeta.locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+  return curMeta.position === "after" ? `${formatted} ${curMeta.symbol}` : `${curMeta.symbol}${formatted}`;
 }
+
+/** Persists a studio inquiry submission into Firestore `inquiries` collection. */
+async function saveInquiryToFirestore(inquiryData) {
+  if (!db || !inquiryData) return { saved: false, reason: "no_db" };
+  try {
+    const docRef = await addDoc(collection(db, "inquiries"), {
+      name: String(inquiryData.name || "").trim(),
+      email: String(inquiryData.email || "").trim().toLowerCase(),
+      phone: String(inquiryData.whatsapp || "").trim(),
+      whatsapp: String(inquiryData.whatsapp || "").trim(),
+      timezone: String(inquiryData.timezone || "").trim(),
+      country: String(inquiryData.country || "").trim(),
+      interest: String(inquiryData.interest || "").trim(),
+      preferredBatch: String(inquiryData.preferredBatch || "").trim(),
+      message: String(inquiryData.message || "").trim(),
+      uid: currentUser?.uid || "",
+      source: "inquiry-form",
+      timestamp: serverTimestamp(),
+      submittedAt: new Date().toISOString()
+    });
+    return { saved: true, id: docRef.id };
+  } catch (err) {
+    console.warn("Firestore inquiry save warning:", err);
+    return { saved: false, error: err.message || "firestore_error" };
+  }
+}
+
+window.YOGA_SAVE_INQUIRY = saveInquiryToFirestore;
 
 async function persistOrderForUser(user, orderRecord) {
   if (!db || !user || !orderRecord) return;
@@ -471,6 +507,7 @@ function initMemberUI() {
     getCurrentUser: () => currentUser,
     openAuthModal,
     openMemberDashboard,
+    saveInquiry: saveInquiryToFirestore,
     requireLoginForPlan: function (planId, autoSubmitRazorpay = false) {
       pendingCheckoutPlanId = planId || null;
       pendingAutoSubmitCheckout = Boolean(autoSubmitRazorpay);

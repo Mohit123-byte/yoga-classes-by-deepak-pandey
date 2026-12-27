@@ -404,7 +404,7 @@
           <h2 id="trials-heading">Schedule Around Your Local Time Zone</h2>
           <p class="section-subtitle">
             No rigid timetables. Tell Deepak your goals and preferred local time on WhatsApp to claim
-            <strong>2 Free Trial Classes</strong>—then continue with full membership at ₹999 ($15) per month.
+            <strong>2 Free Trial Classes</strong>—then continue with flexible Group or 1-on-1 plans in your local currency.
           </p>
         </div>
 
@@ -559,13 +559,83 @@
           </div>
         </div>
 
-        <div class="pricing-grid pricing-grid-4">
-          <!-- Tier 1: Monthly Group Batch -->
-          <article class="plan-card plan-card-featured reveal reveal-delay-1">
-            <div class="featured-ribbon">Most Popular • Flexible</div>
+        <div class="pricing-grid pricing-grid-4" id="pricingGrid">
+          <!-- International Tier: Paid Trial Class -->
+          <article class="plan-card reveal reveal-delay-1" data-plan-scope="intl" hidden>
             <div class="plan-header">
-              <span class="plan-tag">Monthly Membership</span>
-              <h3>Monthly Group Batch</h3>
+              <span class="plan-tag">Single Trial</span>
+              <h3>Paid Trial Class</h3>
+              <p class="plan-desc">Experience 1 full live yoga &amp; breathwork class tailored to your goals before committing.</p>
+            </div>
+
+            <div class="plan-price" data-plan-price="paid-trial">
+              <span class="currency">$</span>
+              <span class="amount">11</span>
+              <span class="period">/ trial session</span>
+            </div>
+
+            <div class="plan-timings">
+              <strong>Live Session (Zoom / Google Meet):</strong>
+              <span>1 Live Trial Class — Scheduled to Fit Your Local Timezone</span>
+            </div>
+
+            <ul class="plan-benefits">
+              <li>60-minute live interactive session with Deepak Pandey</li>
+              <li>Posture &amp; breathing assessment for your body type</li>
+              <li>Flexible time slot matched to your local time zone</li>
+              <li>Personalized recommendation for Group or 1-on-1 practice</li>
+            </ul>
+
+            <button
+              type="button"
+              class="btn btn-outline btn-block join-plan-btn"
+              data-plan-id="paid-trial"
+            >
+              Book Paid Trial
+            </button>
+          </article>
+
+          <!-- International Tier: Group 1 Session -->
+          <article class="plan-card reveal reveal-delay-1" data-plan-scope="intl" hidden>
+            <div class="plan-header">
+              <span class="plan-tag">Group Drop-In</span>
+              <h3>Group Yoga — 1 Session</h3>
+              <p class="plan-desc">Drop into a single live international group yoga session whenever your schedule opens.</p>
+            </div>
+
+            <div class="plan-price" data-plan-price="group-single">
+              <span class="currency">$</span>
+              <span class="amount">12</span>
+              <span class="period">/ 1 session</span>
+            </div>
+
+            <div class="plan-timings">
+              <strong>Live Group Session (Zoom / Google Meet):</strong>
+              <span>Scheduled to Fit Your Local Timezone</span>
+            </div>
+
+            <ul class="plan-benefits">
+              <li>1 live interactive Ashtanga, Hatha &amp; Pranayama group class</li>
+              <li>Small-group alignment guidance &amp; modifications</li>
+              <li>Pay-per-session flexibility with zero monthly lock-in</li>
+              <li>Direct WhatsApp coordination for your preferred slot</li>
+            </ul>
+
+            <button
+              type="button"
+              class="btn btn-outline btn-block join-plan-btn"
+              data-plan-id="group-single"
+            >
+              Select 1 Session
+            </button>
+          </article>
+
+          <!-- Tier 1 / Group 10 Sessions: Monthly Group Batch -->
+          <article class="plan-card plan-card-featured reveal reveal-delay-1" data-plan-scope="all">
+            <div class="featured-ribbon">Most Popular • 10 Sessions / Monthly</div>
+            <div class="plan-header">
+              <span class="plan-tag">Monthly Group Plan</span>
+              <h3 data-plan-title="monthly-group">Monthly Group Batch</h3>
               <p class="plan-desc">Consistent live group yoga to cultivate strength, flexibility, and daily calm.</p>
             </div>
 
@@ -577,11 +647,11 @@
 
             <div class="plan-timings">
               <strong>Live Sessions (Zoom / Google Meet):</strong>
-              <span>1-on-1 Private &amp; Live Group Sessions — Scheduled to Fit Your Local Timezone</span>
+              <span>Live Group Sessions — Scheduled to Fit Your Local Timezone</span>
             </div>
 
             <ul class="plan-benefits">
-              <li>Live interactive Ashtanga, Hatha &amp; Pranayama classes</li>
+              <li>Live interactive Ashtanga, Hatha &amp; Pranayama classes (10 sessions / month internationally)</li>
               <li>Flexible time slots coordinated via WhatsApp</li>
               <li>HD class recordings available when needed</li>
               <li>Direct WhatsApp community with Deepak Pandey</li>
@@ -596,8 +666,43 @@
             </button>
           </article>
 
-          <!-- Tier 2: Quarterly Transformation -->
-          <article class="plan-card reveal reveal-delay-2">
+          <!-- International Tier: Private 1 Session -->
+          <article class="plan-card reveal reveal-delay-2" data-plan-scope="intl" hidden>
+            <div class="plan-header">
+              <span class="plan-tag">Private 1-on-1 Drop-In</span>
+              <h3>Private 1-on-1 — 1 Session</h3>
+              <p class="plan-desc">One dedicated 60-minute private yoga &amp; therapy session built around your exact needs.</p>
+            </div>
+
+            <div class="plan-price" data-plan-price="private-single">
+              <span class="currency">$</span>
+              <span class="amount">23</span>
+              <span class="period">/ 1 session</span>
+            </div>
+
+            <div class="plan-timings">
+              <strong>Private 1-on-1 Session (Zoom / Google Meet):</strong>
+              <span>Scheduled to Fit Your Local Timezone</span>
+            </div>
+
+            <ul class="plan-benefits">
+              <li>1 private 60-min live coaching session with Deepak Pandey</li>
+              <li>Custom sequence for flexibility, back care, or stress relief</li>
+              <li>Real-time posture correction &amp; breathing cues</li>
+              <li>Ideal for trying 1-on-1 therapy yoga or busy travel weeks</li>
+            </ul>
+
+            <button
+              type="button"
+              class="btn btn-outline btn-block join-plan-btn"
+              data-plan-id="private-single"
+            >
+              Select 1 Session
+            </button>
+          </article>
+
+          <!-- Tier 2 (INR Only): Quarterly Transformation -->
+          <article class="plan-card reveal reveal-delay-2" data-plan-scope="inr">
             <div class="plan-header">
               <span class="plan-tag">90-Day Immersion</span>
               <h3>Quarterly Transformation</h3>
@@ -631,8 +736,8 @@
             </button>
           </article>
 
-          <!-- Tier 3: Annual Wellness Pass -->
-          <article class="plan-card reveal reveal-delay-3">
+          <!-- Tier 3 (INR Only): Annual Wellness Pass -->
+          <article class="plan-card reveal reveal-delay-3" data-plan-scope="inr">
             <div class="plan-header">
               <span class="plan-tag">Best Annual Value</span>
               <h3>Annual Wellness Pass</h3>
@@ -666,11 +771,11 @@
             </button>
           </article>
 
-          <!-- Tier 4: 1-on-1 Personal Coaching -->
-          <article class="plan-card reveal reveal-delay-3">
+          <!-- Tier 4 / Private 10 Sessions: 1-on-1 Personal Coaching -->
+          <article class="plan-card reveal reveal-delay-3" data-plan-scope="all">
             <div class="plan-header">
               <span class="plan-tag">Private Guidance</span>
-              <h3>1-on-1 Personal Coaching</h3>
+              <h3 data-plan-title="personal-coaching">1-on-1 Personal Coaching</h3>
               <p class="plan-desc">Private sessions tailored to your therapeutic goals, schedule, and time zone.</p>
             </div>
 
@@ -682,11 +787,11 @@
 
             <div class="plan-timings">
               <strong>Private 1-on-1 Sessions:</strong>
-              <span>12 private sessions/month — Scheduled to Fit Your Local Timezone</span>
+              <span>10 private sessions/month internationally — Scheduled to Fit Your Local Timezone</span>
             </div>
 
             <ul class="plan-benefits">
-              <li>12 private 60-min live sessions with Deepak Pandey</li>
+              <li>Private 60-min live sessions with Deepak Pandey</li>
               <li>Personalized Ashtanga, Hatha &amp; Therapy Yoga plan</li>
               <li>Focused care for back, joints, or stress recovery</li>
               <li>Priority WhatsApp guidance &amp; habit check-ins</li>
@@ -812,8 +917,11 @@
 
         <div class="connect-form-card reveal reveal-delay-1">
           <h3>Inquiry &amp; Batch Booking</h3>
-          <form id="inquiryForm" name="studio-inquiry" data-netlify="true" novalidate>
-            <input type="hidden" name="form-name" value="studio-inquiry">
+          <form id="inquiryForm" name="inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+            <input type="hidden" name="form-name" value="inquiry" />
+            <input type="hidden" name="subject" value="New Yoga Inquiry from %{formName} (%{submissionId})" />
+            <input type="hidden" name="timezone" id="inqTimezone" value="" />
+            <p hidden><label>Leave empty: <input name="bot-field" /></label></p>
 
             <div class="form-group">
               <label for="inqName">Full Name *</label>
@@ -827,7 +935,7 @@
               </div>
               <div class="form-group">
                 <label for="inqWhatsapp">WhatsApp Number *</label>
-                <input type="tel" id="inqWhatsapp" name="whatsapp" placeholder="+91 98765 43210" required autocomplete="tel">
+                <input type="tel" id="inqWhatsapp" name="whatsapp" placeholder="+91 94561 09702" required autocomplete="tel">
               </div>
             </div>
 
@@ -836,10 +944,13 @@
                 <label for="inqInterest">I'm Interested In</label>
                 <select id="inqInterest" name="interest">
                   <option value="2 Free Trial Classes">2 Free Trial Classes</option>
-                  <option value="Monthly Group Batch">Monthly Group Batch</option>
-                  <option value="Quarterly Transformation">Quarterly Transformation</option>
-                  <option value="Annual Wellness Pass">Annual Wellness Pass</option>
-                  <option value="1-on-1 Personal Coaching">1-on-1 Personal Coaching</option>
+                  <option value="Paid Trial Class">Paid Trial Class</option>
+                  <option value="Group Yoga — 1 Session">Group Yoga — 1 Session</option>
+                  <option value="Group Yoga — 10 Sessions / Monthly">Group Yoga — 10 Sessions / Monthly</option>
+                  <option value="Private 1-on-1 — 1 Session">Private 1-on-1 — 1 Session</option>
+                  <option value="Private 1-on-1 — 10 Sessions / Monthly">Private 1-on-1 — 10 Sessions / Monthly</option>
+                  <option value="Quarterly Transformation">Quarterly Transformation (India)</option>
+                  <option value="Annual Wellness Pass">Annual Wellness Pass (India)</option>
                   <option value="Cabo Serai Eco Resort, South Goa">Cabo Serai Eco Resort, South Goa</option>
                 </select>
               </div>
@@ -856,18 +967,18 @@
 
             <p class="form-error" id="inquiryFormError" role="alert" hidden></p>
 
-            <button type="submit" class="btn btn-primary btn-block btn-shimmer">Send Inquiry</button>
+            <button type="submit" id="inquirySubmitBtn" class="btn btn-primary btn-block btn-shimmer">Send Inquiry</button>
           </form>
 
           <div class="inquiry-success" id="inquirySuccess" hidden>
-            <div class="success-badge">✓ Message Received</div>
+            <div class="success-badge">✓ Inquiry Recorded</div>
             <h4>Namaste, <span id="inquirySuccessName">Friend</span>!</h4>
-            <p>
-              Thank you for reaching out to Yoga Classes by Deepak Pandey. Your inquiry is noted—want
-              your Zoom batch link right now?
+            <p id="inquirySuccessMessage">
+              Thank you for reaching out to Yoga Classes by Deepak Pandey. Your inquiry has been saved—tap
+              below to send your details straight to Deepak on WhatsApp for quick scheduling.
             </p>
             <div class="success-actions">
-              <a id="inquiryWhatsappHandoff" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-terracotta">
+              <a id="inquiryWhatsappHandoff" href="https://wa.me/919456109702" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-terracotta">
                 Continue on WhatsApp
               </a>
               <button type="button" id="inquiryResetBtn" class="btn btn-sm btn-ghost">
@@ -979,6 +1090,16 @@
               <option value="AU">🇦🇺 Australia (AUD A$)</option>
               <option value="INTL">🌍 International (USD $)</option>
             </select>
+          </div>
+        </div>
+        <div class="modal-currency-bar">
+          <div class="currency-toggle currency-toggle-sm currency-toggle-multi" role="group" aria-label="Switch Checkout Currency">
+            <button type="button" class="currency-btn active" data-currency="INR" aria-pressed="true">₹ INR</button>
+            <button type="button" class="currency-btn" data-currency="USD" aria-pressed="false">$ USD</button>
+            <button type="button" class="currency-btn" data-currency="AED" aria-pressed="false">AED</button>
+            <button type="button" class="currency-btn" data-currency="EUR" aria-pressed="false">€ EUR</button>
+            <button type="button" class="currency-btn" data-currency="AUD" aria-pressed="false">A$ AUD</button>
+            <button type="button" class="currency-btn" data-currency="GBP" aria-pressed="false">£ GBP</button>
           </div>
         </div>
       </div>

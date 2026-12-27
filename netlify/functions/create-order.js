@@ -9,21 +9,35 @@
  */
 
 const PLANS = {
+  "paid-trial": {
+    name: "Paid Trial Class",
+    amounts: { USD: 11, AED: 49, EUR: 11, AUD: 19, GBP: 11 }
+  },
+  "group-single": {
+    name: "Group Yoga — 1 Session",
+    amounts: { USD: 12, AED: 18, EUR: 12, AUD: 19, GBP: 9.4 }
+  },
   "monthly-group": {
     name: "Monthly Group Batch",
-    amounts: { INR: 999, USD: 19, GBP: 15, EUR: 17, AED: 69, AUD: 29 }
+    intlName: "Group Yoga — 10 Sessions / Monthly",
+    amounts: { INR: 999, USD: 99, AED: 152, EUR: 99, AUD: 149, GBP: 75 }
   },
-  "quarterly-transformation": {
-    name: "Quarterly Transformation",
-    amounts: { INR: 2499, USD: 49, GBP: 39, EUR: 45, AED: 179, AUD: 75 }
-  },
-  "annual-mastery": {
-    name: "Annual Wellness Pass",
-    amounts: { INR: 7999, USD: 149, GBP: 119, EUR: 139, AED: 549, AUD: 229 }
+  "private-single": {
+    name: "Private 1-on-1 — 1 Session",
+    amounts: { USD: 23, AED: 85, EUR: 22, AUD: 35, GBP: 18 }
   },
   "personal-coaching": {
     name: "1-on-1 Personal Coaching",
-    amounts: { INR: 4999, USD: 89, GBP: 75, EUR: 85, AED: 329, AUD: 139 }
+    intlName: "Private 1-on-1 — 10 Sessions / Monthly",
+    amounts: { INR: 4999, USD: 194, AED: 720, EUR: 193, AUD: 312, GBP: 155 }
+  },
+  "quarterly-transformation": {
+    name: "Quarterly Transformation",
+    amounts: { INR: 2499 }
+  },
+  "annual-mastery": {
+    name: "Annual Wellness Pass",
+    amounts: { INR: 7999 }
   }
 };
 
@@ -81,7 +95,12 @@ exports.handler = async function (event) {
   }
 
   const majorAmount = plan.amounts[normalizedCurrency];
+  if (typeof majorAmount !== "number" || majorAmount <= 0) {
+    return jsonResponse(400, { error: `Selected plan is not available in ${normalizedCurrency}.` });
+  }
   const amountSubunits = Math.round(majorAmount * 100);
+  const resolvedPlanName =
+    normalizedCurrency !== "INR" && plan.intlName ? plan.intlName : plan.name;
 
   const customerName = String(customer.name || "").trim();
   const customerEmail = String(customer.email || "").trim();
@@ -108,7 +127,7 @@ exports.handler = async function (event) {
         notes: {
           studio: "Yoga Classes by Deepak Pandey",
           planId,
-          planName: plan.name,
+          planName: resolvedPlanName,
           currency: normalizedCurrency,
           country: String(country || "IN"),
           studentName: customerName,
@@ -134,7 +153,7 @@ exports.handler = async function (event) {
       orderId: orderData.id,
       amount: orderData.amount,
       currency: orderData.currency,
-      planName: plan.name
+      planName: resolvedPlanName
     });
   } catch (err) {
     return jsonResponse(500, {

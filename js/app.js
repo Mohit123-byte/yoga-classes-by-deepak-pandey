@@ -306,6 +306,10 @@
         regionLangText.textContent = `${curMeta.code} (${curMeta.symbol.trim()}) • ${region.language}`;
       }
 
+      const inqTimezoneEl = document.getElementById("inqTimezone");
+      if (inqTimezoneEl) {
+        inqTimezoneEl.value = `${region.name} — ${resolvedTz} (${utcOffset})`;
+      }
       if (prefTzInput) {
         prefTzInput.value = `${region.name} — ${resolvedTz} (${utcOffset})`;
       }
@@ -521,8 +525,10 @@
     const errorEl = document.getElementById("inquiryFormError");
     const successBox = document.getElementById("inquirySuccess");
     const successNameEl = document.getElementById("inquirySuccessName");
+    const successMsgEl = document.getElementById("inquirySuccessMessage");
     const waHandoff = document.getElementById("inquiryWhatsappHandoff");
     const resetBtn = document.getElementById("inquiryResetBtn");
+    const submitBtn = document.getElementById("inquirySubmitBtn");
 
     if (!form) return;
 
@@ -532,8 +538,8 @@
       const email = document.getElementById("inqEmail").value.trim();
       const whatsapp = document.getElementById("inqWhatsapp").value.trim();
       const interest = document.getElementById("inqInterest").value;
-      const preferredBatch = (document.getElementById("inqBatch").value || "").trim()
-        || `${activeRegionState.name} (${activeRegionState.timezone})`;
+      const timezoneDisplay = `${activeRegionState.name} — ${activeRegionState.timezone} (${activeRegionState.utcOffset})`;
+      const preferredBatch = (document.getElementById("inqBatch").value || "").trim() || timezoneDisplay;
       const message = document.getElementById("inqMessage").value.trim();
 
       if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || whatsapp.replace(/\D/g, "").length < 8) {
@@ -543,32 +549,76 @@
       }
 
       errorEl.hidden = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending Inquiry...";
+      }
+
+      const inqTimezoneEl = document.getElementById("inqTimezone");
+      if (inqTimezoneEl) inqTimezoneEl.value = timezoneDisplay;
+
+      const formData = new FormData(form);
+      formData.set("form-name", "inquiry");
+      formData.set("timezone", timezoneDisplay);
+      formData.set("preferredBatch", preferredBatch);
+
+      const waMessage = [
+        "Namaste Deepak ji! New Studio Inquiry:",
+        "",
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `WhatsApp: ${whatsapp}`,
+        `Country & Timezone: ${timezoneDisplay}`,
+        `Class Interest: ${interest}`,
+        `Preferred Time / Batch: ${preferredBatch}`,
+        `Message: ${message || "Looking to get started"}`
+      ].join("\n");
+      const waUrl = buildWhatsappUrl(waMessage);
 
       try {
-        const body = new URLSearchParams({
-          "form-name": "studio-inquiry",
-          name,
-          email,
-          whatsapp,
-          interest,
-          preferredBatch,
-          message
-        });
-        await fetch("/", {
+        const netlifyPromise = fetch("/", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: body.toString()
-        });
-      } catch (_) {}
+          body: new URLSearchParams(formData).toString()
+        }).then((res) => res.ok).catch(() => false);
 
-      successNameEl.textContent = name;
-      waHandoff.href = buildWhatsappUrl(
-        `Namaste Deepak ji! I'm ${name} from ${activeRegionState.name} (${activeRegionState.timezone} ${activeRegionState.utcOffset}). I'm interested in "${interest}" (Preferred Time: ${preferredBatch}). ${message ? "Note: " + message : ""}`
-      );
+        const saveInquiryFn = window.YOGA_MEMBER?.saveInquiry || window.YOGA_SAVE_INQUIRY;
+        const firestorePromise = typeof saveInquiryFn === "function"
+          ? saveInquiryFn({
+              name,
+              email,
+              whatsapp,
+              timezone: timezoneDisplay,
+              country: activeRegionState.name,
+              interest,
+              preferredBatch,
+              message
+            })
+          : Promise.resolve({ saved: false });
 
-      form.hidden = true;
-      successBox.hidden = false;
-      window.showYogaToast("Inquiry sent! Deepak Pandey will connect with you shortly.");
+        const [netlifyOk, fsResult] = await Promise.all([netlifyPromise, firestorePromise]);
+
+        successNameEl.textContent = name;
+        waHandoff.href = waUrl;
+        if (successMsgEl) {
+          successMsgEl.textContent = fsResult?.saved || netlifyOk
+            ? "Thank you for reaching out! Your inquiry has been recorded—tap Continue on WhatsApp below to connect with Deepak Pandey right away."
+            : "Your WhatsApp inquiry is ready below. Tap Continue on WhatsApp to send your details directly to Deepak Pandey.";
+        }
+
+        form.hidden = true;
+        successBox.hidden = false;
+        window.showYogaToast("Inquiry ready! Opening WhatsApp handoff...");
+
+        try {
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        } catch (_) {}
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send Inquiry";
+        }
+      }
     });
 
     resetBtn?.addEventListener("click", () => {

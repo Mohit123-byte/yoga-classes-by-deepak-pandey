@@ -1632,19 +1632,30 @@ h3 {
   margin-bottom: 0.85rem;
 }
 
+.modal-currency-bar {
+  margin-top: 0.75rem;
+}
+
 .pricing-grid-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
+.pricing-grid-intl {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
 @media (max-width: 1120px) {
-  .pricing-grid-4 {
+  .pricing-grid-4,
+  .pricing-grid-intl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .pricing-grid-4 {
+  .pricing-grid-4,
+  .pricing-grid-intl {
     grid-template-columns: 1fr;
   }
   .timezone-clock-box {
@@ -1796,7 +1807,14 @@ h3 {
   color: var(--sage-deep);
 }
 
+.plan-price .currency.is-after {
+  order: 2;
+  font-size: 1.15rem;
+  margin-left: 0.25rem;
+}
+
 .plan-price .amount {
+  order: 1;
   font-family: var(--font-serif);
   font-size: 2.75rem;
   font-weight: 700;
@@ -1804,6 +1822,7 @@ h3 {
 }
 
 .plan-price .period {
+  order: 3;
   color: var(--ink-muted);
   font-size: 0.92rem;
   margin-left: 0.25rem;

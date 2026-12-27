@@ -14,10 +14,13 @@
 const crypto = require("crypto");
 
 const PLAN_DURATION_DAYS = {
+  "paid-trial": 7,
+  "group-single": 7,
   "monthly-group": 30,
+  "private-single": 7,
+  "personal-coaching": 30,
   "quarterly-transformation": 90,
-  "annual-mastery": 365,
-  "personal-coaching": 30
+  "annual-mastery": 365
 };
 
 function jsonResponse(statusCode, payload) {
