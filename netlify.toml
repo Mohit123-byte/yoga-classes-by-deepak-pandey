@@ -27,3 +27,13 @@
   from = "/robots.txt"
   to = "/public/robots.txt"
   status = 200
+
+[[redirects]]
+  from = "/deepak-morning-yoga.mp4"
+  to = "/public/deepak-morning-yoga.mp4"
+  status = 200
+
+[[redirects]]
+  from = "/deepak-meditation-vs-concentration.mp4"
+  to = "/public/deepak-meditation-vs-concentration.mp4"
+  status = 200

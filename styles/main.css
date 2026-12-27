@@ -1147,6 +1147,59 @@ h3 {
   }
 }
 
+/* Practice & Philosophy Video Showcase ------------------------------------- */
+
+.video-showcase-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  max-width: 820px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .video-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.video-showcase-card {
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.video-showcase-player {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-md);
+  display: block;
+  background: #0f1712;
+}
+
+.video-showcase-meta h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+}
+
+.video-showcase-meta p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.video-showcase-cta {
+  margin-top: 2.25rem;
+}
+
 /* Free Trial Classes ------------------------------------------------------- */
 
 .trials-grid {
