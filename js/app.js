@@ -271,7 +271,7 @@
       });
     }
 
-    function applyRegion(regionCode, broadcast = true) {
+    function applyRegion(regionCode, broadcast = true, syncCurrency = true) {
       const region = regions[regionCode] || regions.INTL || {
         code: "INTL",
         name: "International / Other",
@@ -292,7 +292,8 @@
         timezone: resolvedTz,
         utcOffset,
         language: region.language,
-        isIndia: Boolean(region.isIndia)
+        isIndia: Boolean(region.isIndia),
+        syncCurrency: Boolean(syncCurrency)
       };
       window.YOGA_APP_STATE = activeRegionState;
 
@@ -326,15 +327,16 @@
     }
 
     const initialCode = detectInitialRegionCode(browserTz);
-    applyRegion(initialCode, true);
+    // Detect visitor local timezone on load without overriding selectedCurrency's 'INR' default
+    applyRegion(initialCode, true, false);
 
     regionSelect?.addEventListener("change", () => {
-      applyRegion(regionSelect.value, true);
+      applyRegion(regionSelect.value, true, true);
       window.showYogaToast(`Region set to ${activeRegionState.name} (${activeRegionState.currency})`);
     });
 
     modalCountrySelect?.addEventListener("change", () => {
-      applyRegion(modalCountrySelect.value, true);
+      applyRegion(modalCountrySelect.value, true, true);
     });
 
     window.YOGA_SET_REGION = applyRegion;

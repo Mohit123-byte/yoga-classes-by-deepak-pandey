@@ -170,71 +170,122 @@ window.YOGA_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // MEMBERSHIP PLANS (Keep prices in sync with netlify/functions/create-order.js)
+  // SINGLE SOURCE OF TRUTH: MULTI-CURRENCY PLAN PRICES
+  // Keys: trial, group1, group10, private1, quarterly, annual
+  // (Keep prices in sync with netlify/functions/create-order.js)
+  // --------------------------------------------------------------------------
+  PLAN_PRICES: {
+    trial:     { INR: 499,  USD: 11,  GBP: 11,   EUR: 11,  AED: 49,  AUD: 19  },
+    group1:    { INR: 299,  USD: 12,  GBP: 9.40, EUR: 12,  AED: 18,  AUD: 19  },
+    group10:   { INR: 999,  USD: 99,  GBP: 75,   EUR: 99,  AED: 152, AUD: 149 },
+    private1:  { INR: 799,  USD: 23,  GBP: 18,   EUR: 22,  AED: 85,  AUD: 35  },
+    quarterly: { INR: 2499, USD: 65,  GBP: 52,   EUR: 60,  AED: 240, AUD: 99  },
+    annual:    { INR: 7999, USD: 199, GBP: 159,  EUR: 185, AED: 730, AUD: 305 }
+  },
+
+  // --------------------------------------------------------------------------
+  // MEMBERSHIP PLAN METADATA (No hardcoded prices; values read from PLAN_PRICES)
   // --------------------------------------------------------------------------
   plans: {
-    "paid-trial": {
-      id: "paid-trial",
+    trial: {
+      id: "trial",
+      tag: "Paid Trial Class",
       name: "Paid Trial Class",
+      desc: "Experience 1 full live yoga & breathwork class tailored to your goals before committing.",
       periodLabel: "/ trial session",
-      intlPeriodLabel: "/ trial session",
+      ctaLabel: "Book Paid Trial",
+      timingLabel: "Live Session (Zoom / Google Meet):",
       timing: "1 Live Trial Class (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
-      amounts: { USD: 11, AED: 49, EUR: 11, AUD: 19, GBP: 11 },
-      scope: "intl"
+      benefits: [
+        "60-minute live interactive session with Deepak Pandey",
+        "Posture & breathing assessment for your body type",
+        "Flexible time slot matched to your local time zone",
+        "Personalized recommendation for Group or 1-on-1 practice"
+      ]
     },
-    "group-single": {
-      id: "group-single",
+    group1: {
+      id: "group1",
+      tag: "Group Drop-In",
       name: "Group Yoga — 1 Session",
+      desc: "Drop into a single live group yoga session whenever your schedule opens up.",
       periodLabel: "/ 1 session",
-      intlPeriodLabel: "/ 1 session",
+      ctaLabel: "Select 1 Session",
+      timingLabel: "Live Group Session (Zoom / Google Meet):",
       timing: "Live Group Session (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
-      amounts: { USD: 12, AED: 18, EUR: 12, AUD: 19, GBP: 9.4 },
-      scope: "intl"
+      benefits: [
+        "1 live interactive Ashtanga, Hatha & Pranayama group class",
+        "Small-group alignment guidance & safe modifications",
+        "Pay-per-session flexibility with zero monthly lock-in",
+        "Direct WhatsApp coordination for your preferred slot"
+      ]
     },
-    "monthly-group": {
-      id: "monthly-group",
-      name: "Monthly Group Batch",
-      intlName: "Group Yoga — 10 Sessions / Monthly",
-      periodLabel: "/ month",
-      intlPeriodLabel: "/ 10 sessions · monthly",
+    group10: {
+      id: "group10",
+      tag: "Monthly Group Plan",
+      name: "Group Yoga — 10 Sessions / Monthly",
+      featured: true,
+      ribbon: "Most Popular • 10 Sessions / Monthly",
+      desc: "Consistent live group yoga to cultivate strength, flexibility, and daily calm.",
+      periodLabel: "/ 10 sessions · month",
+      ctaLabel: "Join Membership",
+      timingLabel: "Live Group Sessions (Zoom / Google Meet):",
       timing: "Live Group Sessions (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
-      amounts: { INR: 999, USD: 99, AED: 152, EUR: 99, AUD: 149, GBP: 75 },
-      scope: "all"
+      benefits: [
+        "10 live interactive Ashtanga, Hatha & Pranayama classes / month",
+        "Flexible time slots coordinated via WhatsApp",
+        "HD class recordings available when needed",
+        "Direct WhatsApp community with Deepak Pandey"
+      ]
     },
-    "private-single": {
-      id: "private-single",
+    private1: {
+      id: "private1",
+      tag: "Private 1-on-1",
       name: "Private 1-on-1 — 1 Session",
+      desc: "One dedicated 60-minute private yoga & therapy session built around your exact needs.",
       periodLabel: "/ 1 session",
-      intlPeriodLabel: "/ 1 session",
+      ctaLabel: "Select 1 Session",
+      timingLabel: "Private 1-on-1 Session (Zoom / Google Meet):",
       timing: "Private 1-on-1 Session (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
-      amounts: { USD: 23, AED: 85, EUR: 22, AUD: 35, GBP: 18 },
-      scope: "intl"
+      benefits: [
+        "1 private 60-min live coaching session with Deepak Pandey",
+        "Custom sequence for flexibility, back care, or stress relief",
+        "Real-time posture correction & breathing cues",
+        "Ideal for trying 1-on-1 therapy yoga or busy travel weeks"
+      ]
     },
-    "personal-coaching": {
-      id: "personal-coaching",
-      name: "1-on-1 Personal Coaching",
-      intlName: "Private 1-on-1 — 10 Sessions / Monthly",
-      periodLabel: "/ month",
-      intlPeriodLabel: "/ 10 sessions · monthly",
-      timing: "Private 1-on-1 Sessions (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
-      amounts: { INR: 4999, USD: 194, AED: 720, EUR: 193, AUD: 312, GBP: 155 },
-      scope: "all"
-    },
-    "quarterly-transformation": {
-      id: "quarterly-transformation",
+    quarterly: {
+      id: "quarterly",
+      tag: "90-Day Immersion",
       name: "Quarterly Transformation",
+      desc: "A dedicated 3-month rhythm for lasting stamina, breath mastery, and posture care.",
       periodLabel: "/ 3 months",
-      timing: "1-on-1 Private & Live Group Sessions (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
-      amounts: { INR: 2499 },
-      scope: "inr"
+      ctaLabel: "Join Membership",
+      timingLabel: "Live Sessions (Zoom / Google Meet):",
+      timing: "Scheduled to Fit Your Local Timezone + Restorative Workshops",
+      benefits: [
+        "Full group batch access for 90 days",
+        "Guided Pranayama & deep restorative sessions",
+        "Monthly 1-on-1 posture & progress check-in",
+        "Custom home-practice routine sheet"
+      ]
     },
-    "annual-mastery": {
-      id: "annual-mastery",
+    annual: {
+      id: "annual",
+      tag: "Best Annual Value",
       name: "Annual Wellness Pass",
+      desc: "Year-round guidance across seasonal Ashtanga, Hatha, and holistic wellness practices.",
       periodLabel: "/ year",
-      timing: "1-on-1 Private & Live Group Sessions (Zoom / Google Meet) — Scheduled to Fit Your Local Timezone",
-      amounts: { INR: 7999 },
-      scope: "inr"
+      ctaLabel: "Join Membership",
+      timingLabel: "Live Sessions (Zoom / Google Meet):",
+      timing: "365-day flexible access scheduled in your local timezone",
+      benefits: [
+        "12 full months of live group yoga & breathwork",
+        "Priority seat in all seasonal & therapy workshops",
+        "Quarterly 1-on-1 alignment & therapy review",
+        "Full on-demand practice recording vault"
+      ]
     }
   }
 };
+
+window.PLAN_PRICES = window.YOGA_CONFIG.PLAN_PRICES;

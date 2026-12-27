@@ -1636,6 +1636,13 @@ h3 {
   margin-top: 0.75rem;
 }
 
+.pricing-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.45rem;
+  align-items: stretch;
+}
+
 .pricing-grid-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem;
@@ -1647,6 +1654,7 @@ h3 {
 }
 
 @media (max-width: 1120px) {
+  .pricing-grid-3,
   .pricing-grid-4,
   .pricing-grid-intl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1654,6 +1662,7 @@ h3 {
 }
 
 @media (max-width: 640px) {
+  .pricing-grid-3,
   .pricing-grid-4,
   .pricing-grid-intl {
     grid-template-columns: 1fr;
@@ -1813,12 +1822,14 @@ h3 {
   margin-left: 0.25rem;
 }
 
-.plan-price .amount {
+.plan-price .amount,
+.plan-price .price-formatted {
   order: 1;
   font-family: var(--font-serif);
-  font-size: 2.75rem;
+  font-size: clamp(2.15rem, 2.8vw, 2.65rem);
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .plan-price .period {

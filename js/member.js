@@ -52,7 +52,7 @@ const db = getFirestore(app);
 let currentUser = null;
 let authMode = "login";
 let pendingOrderToClaim = null;
-let pendingCheckoutPlanId = null;
+let pendingCheckoutSelection = null;
 let pendingAutoSubmitCheckout = false;
 let cachedOrders = [];
 let cachedProfileMembership = null;
@@ -300,7 +300,7 @@ function initMemberUI() {
     if (!authModal) return;
     const { clearPending = true } = options;
     if (clearPending) {
-      pendingCheckoutPlanId = null;
+      pendingCheckoutSelection = null;
       pendingAutoSubmitCheckout = false;
     }
     authModal.hidden = true;
@@ -322,9 +322,9 @@ function initMemberUI() {
       claimedOrder = true;
     }
 
-    const planIdToResume = pendingCheckoutPlanId;
+    const selectionToResume = pendingCheckoutSelection;
     const autoSubmitToResume = pendingAutoSubmitCheckout;
-    pendingCheckoutPlanId = null;
+    pendingCheckoutSelection = null;
     pendingAutoSubmitCheckout = false;
 
     closeAuthModal({ clearPending: false });
@@ -334,8 +334,8 @@ function initMemberUI() {
     if (claimedOrder && checkoutModal) {
       checkoutModal.hidden = true;
       openMemberDashboard();
-    } else if (planIdToResume && window.YOGA_CHECKOUT?.resumeAfterAuth) {
-      window.YOGA_CHECKOUT.resumeAfterAuth(planIdToResume, autoSubmitToResume);
+    } else if (selectionToResume && window.YOGA_CHECKOUT?.resumeAfterAuth) {
+      window.YOGA_CHECKOUT.resumeAfterAuth(selectionToResume, autoSubmitToResume);
     } else if (!checkoutModal || checkoutModal.hidden) {
       openMemberDashboard();
     }
@@ -508,8 +508,8 @@ function initMemberUI() {
     openAuthModal,
     openMemberDashboard,
     saveInquiry: saveInquiryToFirestore,
-    requireLoginForPlan: function (planId, autoSubmitRazorpay = false) {
-      pendingCheckoutPlanId = planId || null;
+    requireLoginForPlan: function (planOrSelection, autoSubmitRazorpay = false) {
+      pendingCheckoutSelection = planOrSelection || null;
       pendingAutoSubmitCheckout = Boolean(autoSubmitRazorpay);
       openAuthModal({
         mode: "login",

@@ -14,6 +14,12 @@
 const crypto = require("crypto");
 
 const PLAN_DURATION_DAYS = {
+  trial: 7,
+  group1: 7,
+  group10: 30,
+  private1: 7,
+  quarterly: 90,
+  annual: 365,
   "paid-trial": 7,
   "group-single": 7,
   "monthly-group": 30,
