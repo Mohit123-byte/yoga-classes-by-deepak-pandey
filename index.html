@@ -216,12 +216,16 @@
 
           <ul class="hero-highlights" aria-label="Instructor Highlights">
             <li>
-              <span class="highlight-value">RYT-500</span>
-              <span class="highlight-label">M.A. in Yoga • 5+ Yrs Exp</span>
+              <button type="button" class="hero-highlight-btn" data-credential-modal="500hrs">
+                <span class="highlight-value">500 hrs (RYT-500)</span>
+                <span class="highlight-label">Click to View AYM Certificates</span>
+              </button>
             </li>
             <li>
-              <span class="highlight-value">100+</span>
-              <span class="highlight-label">Transformed 100+ Lives</span>
+              <button type="button" class="hero-highlight-btn" data-credential-modal="ma">
+                <span class="highlight-value">M.A. Yogic Science</span>
+                <span class="highlight-label">First Division • CGPA 7.79</span>
+              </button>
             </li>
             <li>
               <span class="highlight-value">South Goa</span>
@@ -273,13 +277,22 @@
               Deepak Pandey brings calm, attentive instruction to students across India and worldwide.
             </p>
             <p class="instructor-copy">
-              Holding a Master's degree (<strong>M.A. in Yoga</strong>) alongside <strong>500 hours of Yoga Alliance
-              certification (RYT-500)</strong> and over <strong>5 years of dedicated experience</strong>,
-              Deepak is an expert in <strong>Ashtanga, Hatha, and Therapy Yoga</strong> who has
-              <strong>transformed 100+ lives</strong>. Currently, he serves as Resident Yoga Instructor at
+              Holding a Master's degree (<strong>M.A. Yogic Science — First Division • CGPA 7.79</strong>) alongside
+              <strong>500 hrs</strong> of Yoga Alliance certification (<strong>RYT-500</strong>) and over
+              <strong>5 years of dedicated experience</strong>, Deepak is an expert in
+              <strong>Ashtanga, Hatha, and Therapy Yoga</strong> who has <strong>transformed 100+ lives</strong>.
+              Currently, he serves as Resident Yoga Instructor at
               <strong>Cabo Serai Eco Resort, South Goa</strong>—teaching ocean-view yoga and wellness sessions
               in South Goa—while guiding online students worldwide via Zoom and Google Meet.
             </p>
+            <div class="credential-chip-row" aria-label="Verified Credentials">
+              <button type="button" class="credential-chip-link" data-credential-modal="500hrs">
+                <span>📜 500 hrs (Click to View Certificates)</span>
+              </button>
+              <button type="button" class="credential-chip-link" data-credential-modal="ma">
+                <span>🎓 M.A. Yogic Science (First Division • CGPA 7.79)</span>
+              </button>
+            </div>
             <div class="instructor-cta-row">
               <a
                 href="https://wa.me/919456109702"
@@ -294,20 +307,20 @@
           </div>
 
           <div class="credentials-grid" aria-label="Deepak Pandey Credentials">
-            <div class="credential-card">
+            <button type="button" class="credential-card credential-card-btn" data-credential-modal="500hrs">
               <span class="credential-emoji" aria-hidden="true">🧘‍♂️</span>
               <div>
-                <strong>500Hrs Yoga Alliance Certified (RYT-500)</strong>
-                <span>Internationally accredited traditional training</span>
+                <strong>500 hrs Yoga Alliance Certified (RYT-500)</strong>
+                <span>AYM RYS 200 &amp; RYS 300 — Click to View Certificates →</span>
               </div>
-            </div>
-            <div class="credential-card">
+            </button>
+            <button type="button" class="credential-card credential-card-btn" data-credential-modal="ma">
               <span class="credential-emoji" aria-hidden="true">🎓</span>
               <div>
-                <strong>M.A. in Yoga | 5+ Years Experience</strong>
-                <span>Deep academic &amp; classical lineage foundation</span>
+                <strong>M.A. Yogic Science (First Division • CGPA 7.79)</strong>
+                <span>Kumaun University • Click to View Degree Details →</span>
               </div>
-            </div>
+            </button>
             <div class="credential-card">
               <span class="credential-emoji" aria-hidden="true">🔥</span>
               <div>
@@ -848,7 +861,7 @@
           LinkedIn
         </a>
       </div>
-      <p class="footer-copy">© <span id="currentYear">2026</span> Yoga Classes by Deepak Pandey.</p>
+      <p class="footer-copy">© <span id="currentYear">2026</span> Yoga Classes by Deepak Pandey. All rights reserved.</p>
     </div>
 
     <!-- Legal & Compliance Policies Bar (Razorpay International Compliance) -->
@@ -1382,6 +1395,71 @@ Looking forward to practicing together!</pre>
 
       <div class="policy-modal-footer">
         <button type="button" class="btn btn-primary btn-sm" id="closePolicyFooterBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       VERIFIED CREDENTIALS & CERTIFICATES MODAL (500 HRS & M.A. YOGIC SCIENCE)
+       ===================================================================== -->
+  <div
+    class="modal-backdrop modal-backdrop-credential"
+    id="credentialModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="credentialModalTitle"
+    hidden
+  >
+    <div class="modal-dialog credential-modal-dialog">
+      <button type="button" class="modal-close" id="closeCredentialModal" aria-label="Close credentials modal">
+        &times;
+      </button>
+
+      <div class="modal-header">
+        <span class="eyebrow">Verified Academic &amp; Yoga Alliance Records</span>
+        <h3 id="credentialModalTitle">Verified Credentials — Deepak Pandey</h3>
+      </div>
+
+      <div class="policy-modal-tabs credential-modal-tabs" role="tablist" aria-label="Select Credential View">
+        <button type="button" class="policy-tab active" id="credTab500" data-cred-tab="500hrs" role="tab" aria-selected="true">
+          500 hrs (AYM RYS 200 &amp; 300)
+        </button>
+        <button type="button" class="policy-tab" id="credTabMa" data-cred-tab="ma" role="tab" aria-selected="false">
+          M.A. Yogic Science (CGPA 7.79)
+        </button>
+      </div>
+
+      <div class="credential-modal-body" id="credentialModalBody">
+        <!-- Rendered dynamically by js/app.js with safe fallback placeholders -->
+      </div>
+
+      <div class="policy-modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="closeCredentialFooterBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CERTIFICATE CLICK-TO-ZOOM LIGHTBOX MODAL
+       ===================================================================== -->
+  <div
+    class="modal-backdrop modal-backdrop-lightbox"
+    id="certZoomLightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="certLightboxTitle"
+    hidden
+  >
+    <div class="modal-dialog cert-lightbox-dialog">
+      <button type="button" class="modal-close" id="closeCertLightbox" aria-label="Close zoomed certificate">
+        &times;
+      </button>
+      <div class="cert-lightbox-header">
+        <strong id="certLightboxTitle">Certificate Preview</strong>
+        <span id="certLightboxMeta"></span>
+      </div>
+      <div class="cert-lightbox-stage" id="certLightboxStage">
+        <!-- Populated dynamically with zoomed image or verified fallback record -->
       </div>
     </div>
   </div>

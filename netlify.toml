@@ -37,3 +37,8 @@
   from = "/deepak-meditation-vs-concentration.mp4"
   to = "/public/deepak-meditation-vs-concentration.mp4"
   status = 200
+
+[[redirects]]
+  from = "/certificates/*"
+  to = "/public/certificates/:splat"
+  status = 200

@@ -9,12 +9,12 @@
  */
 
 const PLAN_PRICES = {
-  trial:     { INR: 499,  USD: 11,  GBP: 11,   EUR: 11,  AED: 49,  AUD: 19  },
-  group1:    { INR: 299,  USD: 12,  GBP: 9.40, EUR: 12,  AED: 18,  AUD: 19  },
-  group10:   { INR: 999,  USD: 99,  GBP: 75,   EUR: 99,  AED: 152, AUD: 149 },
-  private1:  { INR: 799,  USD: 23,  GBP: 18,   EUR: 22,  AED: 85,  AUD: 35  },
-  quarterly: { INR: 2499, USD: 65,  GBP: 52,   EUR: 60,  AED: 240, AUD: 99  },
-  annual:    { INR: 7999, USD: 199, GBP: 159,  EUR: 185, AED: 730, AUD: 305 }
+  trial:     { INR: 799,  USD: 11,  GBP: 11,   EUR: 11,  AED: 49,  AUD: 19  },
+  group1:    { INR: 999,  USD: 12,  GBP: 9.40, EUR: 12,  AED: 18,  AUD: 19  },
+  group10:   { INR: 1999, USD: 99,  GBP: 75,   EUR: 99,  AED: 152, AUD: 149 },
+  private1:  { INR: 4999, USD: 23,  GBP: 18,   EUR: 22,  AED: 85,  AUD: 35  },
+  quarterly: { INR: 5999, USD: 65,  GBP: 52,   EUR: 60,  AED: 240, AUD: 99  },
+  annual:    { INR: 8999, USD: 199, GBP: 159,  EUR: 185, AED: 730, AUD: 305 }
 };
 
 const PLAN_NAMES = {

@@ -170,17 +170,54 @@ window.YOGA_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
+  // VERIFIED CREDENTIALS & CERTIFICATES (Fallback-safe when files aren't uploaded)
+  // --------------------------------------------------------------------------
+  credentials: {
+    "500hrs": {
+      title: "500 hrs Yoga Alliance Certification (RYT-500)",
+      subtitle: "Completed 200-Hour + 300-Hour Residential Yoga Teacher Training in Rishikesh",
+      certificates: [
+        {
+          id: "rys-200",
+          title: "AYM RYS 200 — 200-Hour Yoga Teacher Training",
+          regNo: "AYM/04/26/114",
+          issuedDate: "27-Apr-2026",
+          institution: "Association for Yoga and Meditation (AYM), Rishikesh",
+          pdfSrc: "/certificates/aym-200hr-certificate.pdf"
+        },
+        {
+          id: "rys-300",
+          title: "AYM RYS 300 — 300-Hour Advanced Yoga Teacher Training",
+          regNo: "AYM/05/26/93",
+          issuedDate: "28-May-2026",
+          institution: "Association for Yoga and Meditation (AYM), Rishikesh",
+          pdfSrc: "/certificates/aym-300hr-certificate.pdf"
+        }
+      ]
+    },
+    ma: {
+      title: "M.A. Yogic Science (First Division • CGPA 7.79)",
+      subtitle: "Master of Arts in Yogic Science — Academic Degree & Marksheet",
+      university: "Kumaun University (D.S.B. Campus, Nainital)",
+      enrolmentNo: "KU21321137",
+      completionDate: "24-07-2026",
+      divisionCgpa: "First Division • CGPA 7.79",
+      pdfSrc: "/certificates/ma-yogic-science.pdf"
+    }
+  },
+
+  // --------------------------------------------------------------------------
   // SINGLE SOURCE OF TRUTH: MULTI-CURRENCY PLAN PRICES
   // Keys: trial, group1, group10, private1, quarterly, annual
   // (Keep prices in sync with netlify/functions/create-order.js)
   // --------------------------------------------------------------------------
   PLAN_PRICES: {
-    trial:     { INR: 499,  USD: 11,  GBP: 11,   EUR: 11,  AED: 49,  AUD: 19  },
-    group1:    { INR: 299,  USD: 12,  GBP: 9.40, EUR: 12,  AED: 18,  AUD: 19  },
-    group10:   { INR: 999,  USD: 99,  GBP: 75,   EUR: 99,  AED: 152, AUD: 149 },
-    private1:  { INR: 799,  USD: 23,  GBP: 18,   EUR: 22,  AED: 85,  AUD: 35  },
-    quarterly: { INR: 2499, USD: 65,  GBP: 52,   EUR: 60,  AED: 240, AUD: 99  },
-    annual:    { INR: 7999, USD: 199, GBP: 159,  EUR: 185, AED: 730, AUD: 305 }
+    trial:     { INR: 799,  USD: 11,  GBP: 11,   EUR: 11,  AED: 49,  AUD: 19  },
+    group1:    { INR: 999,  USD: 12,  GBP: 9.40, EUR: 12,  AED: 18,  AUD: 19  },
+    group10:   { INR: 1999, USD: 99,  GBP: 75,   EUR: 99,  AED: 152, AUD: 149 },
+    private1:  { INR: 4999, USD: 23,  GBP: 18,   EUR: 22,  AED: 85,  AUD: 35  },
+    quarterly: { INR: 5999, USD: 65,  GBP: 52,   EUR: 60,  AED: 240, AUD: 99  },
+    annual:    { INR: 8999, USD: 199, GBP: 159,  EUR: 185, AED: 730, AUD: 305 }
   },
 
   // --------------------------------------------------------------------------

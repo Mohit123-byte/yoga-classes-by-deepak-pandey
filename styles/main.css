@@ -3131,3 +3131,347 @@ h3 {
   font-weight: 500;
   box-shadow: var(--shadow-lg);
 }
+
+/* Clickable Credentials & Certificate Zoom Lightbox ------------------------ */
+
+.hero-highlight-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-highlight-btn:hover .highlight-value {
+  color: var(--terracotta);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.credential-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.9rem 0 1.35rem;
+}
+
+.credential-chip-link {
+  background: var(--bg-fresh);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 0.45rem 0.95rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sage-deep);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: background var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.credential-chip-link:hover {
+  background: #e3eee5;
+  border-color: var(--sage);
+  transform: translateY(-1px);
+}
+
+.credential-card-btn {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.credential-card-btn:hover strong {
+  color: var(--sage-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.modal-backdrop-credential {
+  z-index: 1320;
+}
+
+.credential-modal-dialog {
+  width: min(100%, 780px);
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+.credential-modal-body {
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.credential-modal-sub {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  margin: 0 0 1rem;
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 680px) {
+  .cert-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cert-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+.cert-preview-shell {
+  position: relative;
+  background: var(--bg-fresh);
+  width: 100%;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.cert-thumb-pdf {
+  width: 100%;
+  height: 240px;
+  border: none;
+  display: block;
+  background: #fff;
+  pointer-events: none;
+}
+
+.cert-zoom-overlay-btn {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  padding: 0;
+}
+
+.cert-zoom-overlay-btn:hover {
+  background: rgba(25, 42, 32, 0.06);
+}
+
+.cert-lightbox-pdf {
+  width: 100%;
+  height: 64vh;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.cert-lightbox-pdf-bar {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: center;
+}
+
+.cert-loading-state {
+  padding: 2rem;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.cert-preview-trigger {
+  position: relative;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: var(--bg-fresh);
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+  min-height: 185px;
+  overflow: hidden;
+}
+
+.cert-thumb-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  transition: transform 240ms ease;
+}
+
+.cert-preview-trigger:hover .cert-thumb-img {
+  transform: scale(1.03);
+}
+
+.cert-fallback-box {
+  padding: 1.5rem 1.25rem;
+  min-height: 185px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.45rem;
+  background: linear-gradient(135deg, #f3f8f4, #fdfbf7);
+  color: var(--ink);
+}
+
+.cert-fallback-box strong {
+  font-size: 0.98rem;
+}
+
+.cert-fallback-box span:last-child {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.cert-seal-badge {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: #e2f0e6;
+  color: var(--sage-deep);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.cert-zoom-badge {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  background: rgba(25, 42, 32, 0.84);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+}
+
+.cert-card-meta {
+  padding: 1rem 1.15rem 1.15rem;
+}
+
+.cert-card-meta h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+}
+
+.cert-card-meta p {
+  font-size: 0.88rem;
+  margin: 0.22rem 0;
+  color: var(--ink-muted);
+}
+
+.cert-card-meta code {
+  background: var(--bg-fresh);
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  color: var(--sage-deep);
+  font-weight: 600;
+}
+
+.cert-ma-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+.cert-viewer-status {
+  margin-top: 0.65rem !important;
+  font-size: 0.82rem !important;
+  color: var(--terracotta) !important;
+  background: #fff6f2;
+  border: 1px solid #f0d5c9;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.7rem;
+}
+
+.modal-backdrop-lightbox {
+  z-index: 1450;
+  background: rgba(12, 22, 16, 0.88);
+}
+
+.cert-lightbox-dialog {
+  width: min(100%, 920px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cert-lightbox-header {
+  padding-right: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cert-lightbox-header strong {
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.cert-lightbox-header span {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.cert-lightbox-stage {
+  overflow: auto;
+  max-height: 75vh;
+  display: grid;
+  place-items: center;
+  background: #f5f7f5;
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+}
+
+.cert-lightbox-img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+
+.cert-lightbox-fallback {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  max-width: 520px;
+}
+
+.cert-lightbox-fallback h4 {
+  font-size: 1.35rem;
+  margin: 0.75rem 0 0.35rem;
+}
+
+.cert-meta-line {
+  font-weight: 600;
+  color: var(--sage-deep);
+  margin-bottom: 0.25rem;
+}
+
+.cert-institution {
+  color: var(--ink-muted);
+  margin-bottom: 1rem;
+}
+
+.cert-upload-note {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  background: #fff;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+}
