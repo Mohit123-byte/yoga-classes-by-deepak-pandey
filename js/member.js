@@ -48,6 +48,8 @@ const firebaseConfig = (window.YOGA_CONFIG && window.YOGA_CONFIG.firebaseConfig)
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+window.__FIREBASE_APP__ = app;
+window.__FIREBASE_DB__ = db;
 
 let currentUser = null;
 let authMode = "login";

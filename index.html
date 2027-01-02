@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/reviews.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -808,6 +809,46 @@
         </div>
       </div>
     </section>
+
+    <!-- ===================================================================
+         STUDENT REVIEWS & TESTIMONIALS (FIRESTORE MODERATED + NETLIFY FORM)
+         =================================================================== -->
+    <section class="section" id="reviews" aria-labelledby="reviews-heading">
+      <div class="container">
+        <div class="reviews-header-row">
+          <div class="reviews-header-copy">
+            <span class="eyebrow">Student Reflections</span>
+            <h2 id="reviews-heading">What Students Experience on the Mat</h2>
+            <p class="section-subtitle">
+              Verified experiences from online group &amp; private 1-on-1 students practicing with Deepak Pandey worldwide.
+            </p>
+          </div>
+
+          <div class="reviews-header-actions">
+            <div class="reviews-summary-pill" id="reviewsSummaryPill" hidden>
+              <span class="reviews-summary-star" aria-hidden="true">★</span>
+              <span id="reviewsSummaryText">5.0 / 5.0</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-shimmer" id="openReviewModalBtn" data-open-review-modal>
+              Write a Review
+            </button>
+          </div>
+        </div>
+
+        <div class="reviews-grid" id="reviewsGrid" hidden></div>
+
+        <div class="reviews-empty-state" id="reviewsEmptyState">
+          <span class="reviews-empty-icon" aria-hidden="true">🪷</span>
+          <h3>Share Your Practice Experience</h3>
+          <p>
+            No published reviews yet — be the first student to share how Deepak Pandey's Ashtanga, Hatha, or Therapy Yoga classes helped you.
+          </p>
+          <button type="button" class="btn btn-outline" data-open-review-modal>
+            Write the First Review
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- =====================================================================
@@ -1484,13 +1525,112 @@ Looking forward to practicing together!</pre>
   <!-- Toast Notification -->
   <div class="toast" id="toastNotification" role="status" aria-live="polite" hidden></div>
 
+  <!-- =====================================================================
+       WRITE A REVIEW MODAL (FIRESTORE + NETLIFY FORM `student-review`)
+       ===================================================================== -->
+  <div
+    class="modal-backdrop modal-backdrop-review"
+    id="review-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reviewModalTitle"
+    hidden
+  >
+    <div class="modal-dialog review-modal-dialog">
+      <button type="button" class="modal-close" id="closeReviewModal" aria-label="Close review modal">
+        &times;
+      </button>
+
+      <div class="modal-header">
+        <span class="eyebrow">Student Feedback</span>
+        <h3 id="reviewModalTitle">Write a Review</h3>
+      </div>
+
+      <form
+        id="reviewForm"
+        name="student-review"
+        method="POST"
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+        novalidate
+      >
+        <input type="hidden" name="form-name" value="student-review">
+        <input type="hidden" name="rating" id="reviewRatingInput" value="5">
+        <p hidden><label>Leave empty: <input name="bot-field" autocomplete="off"></label></p>
+
+        <div class="form-group">
+          <label>Your Rating *</label>
+          <div class="star-rating-picker" role="group" aria-label="Select star rating from 1 to 5">
+            <button type="button" class="star-pick-btn is-active" data-star-value="1" aria-label="1 star">★</button>
+            <button type="button" class="star-pick-btn is-active" data-star-value="2" aria-label="2 stars">★</button>
+            <button type="button" class="star-pick-btn is-active" data-star-value="3" aria-label="3 stars">★</button>
+            <button type="button" class="star-pick-btn is-active" data-star-value="4" aria-label="4 stars">★</button>
+            <button type="button" class="star-pick-btn is-active" data-star-value="5" aria-label="5 stars" aria-pressed="true">★</button>
+            <span class="star-rating-label" id="reviewRatingLabel">5 / 5 — Transformative</span>
+          </div>
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="reviewName">Your Name *</label>
+            <input type="text" id="reviewName" name="name" required placeholder="e.g., Priya Nair" autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label for="reviewLocation">City / Country (Optional)</label>
+            <input type="text" id="reviewLocation" name="location" placeholder="e.g., London, UK">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reviewClassTag">Class / Membership Attended</label>
+          <select id="reviewClassTag" name="classTag">
+            <option value="Paid Trial Class">Paid Trial Class</option>
+            <option value="Group Yoga — 1 Session">Group Yoga — 1 Session</option>
+            <option value="Group Yoga — 10 Sessions / Monthly" selected>Group Yoga — 10 Sessions / Monthly</option>
+            <option value="Private 1-on-1 — 1 Session">Private 1-on-1 — 1 Session</option>
+            <option value="Quarterly Transformation">Quarterly Transformation</option>
+            <option value="Annual Wellness Pass">Annual Wellness Pass</option>
+            <option value="Cabo Serai Eco Resort, South Goa">Cabo Serai Eco Resort, South Goa</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="reviewComment">Your Experience *</label>
+          <textarea
+            id="reviewComment"
+            name="comment"
+            rows="4"
+            required
+            placeholder="Share how the classes, posture guidance, or breathwork helped you..."
+          ></textarea>
+        </div>
+
+        <p class="form-error" id="reviewFormError" role="alert" hidden></p>
+
+        <button type="submit" id="reviewSubmitBtn" class="btn btn-primary btn-block btn-shimmer">
+          Submit Review
+        </button>
+      </form>
+
+      <div class="review-success-panel" id="reviewSuccessBox" hidden>
+        <div class="success-badge">✓ Review Submitted</div>
+        <h4>Thank You for Sharing!</h4>
+        <p>Thank you — your review has been submitted for approval.</p>
+        <button type="button" id="reviewDoneBtn" class="btn btn-primary btn-sm">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Razorpay Standard Checkout & Optional QR Generator -->
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <!-- App Modules (config loads first; member.js uses Firebase v10+ Modular SDK) -->
+  <!-- App Modules (config loads first; member.js initializes Firebase & exposes __FIREBASE_DB__) -->
   <script src="js/config.js" defer></script>
   <script type="module" src="js/member.js"></script>
+  <script type="module" src="js/reviews.js"></script>
   <script src="js/payment.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
