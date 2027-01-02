@@ -170,7 +170,7 @@ window.YOGA_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // VERIFIED CREDENTIALS & CERTIFICATES (Fallback-safe when files aren't uploaded)
+  // VERIFIED CREDENTIALS (Text-Only Records)
   // --------------------------------------------------------------------------
   credentials: {
     "500hrs": {
@@ -182,27 +182,24 @@ window.YOGA_CONFIG = {
           title: "AYM RYS 200 — 200-Hour Yoga Teacher Training",
           regNo: "AYM/04/26/114",
           issuedDate: "27-Apr-2026",
-          institution: "Association for Yoga and Meditation (AYM), Rishikesh",
-          pdfSrc: "/certificates/aym-200hr-certificate.pdf"
+          institution: "Association for Yoga and Meditation (AYM), Rishikesh"
         },
         {
           id: "rys-300",
           title: "AYM RYS 300 — 300-Hour Advanced Yoga Teacher Training",
           regNo: "AYM/05/26/93",
           issuedDate: "28-May-2026",
-          institution: "Association for Yoga and Meditation (AYM), Rishikesh",
-          pdfSrc: "/certificates/aym-300hr-certificate.pdf"
+          institution: "Association for Yoga and Meditation (AYM), Rishikesh"
         }
       ]
     },
     ma: {
       title: "M.A. Yogic Science (First Division • CGPA 7.79)",
-      subtitle: "Master of Arts in Yogic Science — Academic Degree & Marksheet",
+      subtitle: "Master of Arts in Yogic Science — Academic Degree Record",
       university: "Kumaun University (D.S.B. Campus, Nainital)",
       enrolmentNo: "KU21321137",
       completionDate: "24-07-2026",
-      divisionCgpa: "First Division • CGPA 7.79",
-      pdfSrc: "/certificates/ma-yogic-science.pdf"
+      divisionCgpa: "First Division • CGPA 7.79"
     }
   },
 

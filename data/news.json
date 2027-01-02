@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2027-01-02",
   "categories": [
     "All",
     "New Batch Announcements",
@@ -13,23 +13,23 @@
       "title": "Flexible Global Online Batches with Deepak Pandey",
       "date": "2026-12-18",
       "displayDate": "Zoom & Google Meet • Scheduled in Your Local Time Zone",
-      "badge": "₹999 / $15 mo",
-      "summary": "Join RYT-500 & M.A. in Yoga instructor Deepak Pandey for live Ashtanga, Hatha, and Therapy Yoga from anywhere in the world.",
-      "details": "Private 1-on-1 and small-group slots available across India, Europe, UK, US, and APAC time zones.",
-      "ctaText": "Schedule on WhatsApp",
-      "ctaLink": "#free-trials"
+      "badge": "Global Slots",
+      "summary": "Join RYT-500 & M.A. Yogic Science instructor Deepak Pandey for live Ashtanga, Hatha, and Therapy Yoga from anywhere in the world.",
+      "details": "Private 1-on-1 and small-group slots available across India, Europe, UK, US, UAE, and Australia time zones.",
+      "ctaText": "View Plans & Schedule",
+      "ctaLink": "#membership"
     },
     {
-      "id": "cabo-serai-south-goa",
-      "category": "Live Retreats",
-      "title": "Ocean-View Yoga & Wellness at Cabo Serai Eco Resort, South Goa",
+      "id": "online-global-coaching",
+      "category": "New Batch Announcements",
+      "title": "Personalized Ashtanga, Hatha & Therapy Yoga Online",
       "date": "2026-12-10",
-      "displayDate": "Ongoing • Cabo Serai Eco Resort, South Goa",
-      "badge": "South Goa",
-      "summary": "Deepak Pandey currently serves as Resident Yoga Instructor at Cabo Serai Eco Resort in South Goa, teaching ocean-view yoga and wellness sessions.",
-      "details": "Connect on WhatsApp to inquire about private sessions in South Goa or live online training worldwide.",
-      "ctaText": "Connect on WhatsApp",
-      "ctaLink": "#free-trials"
+      "displayDate": "Ongoing • Live Worldwide Sessions",
+      "badge": "1-on-1 & Group",
+      "summary": "Practice live from home with customized alignment, breath regulation, and steady weekly progression tailored to your goals.",
+      "details": "Start with a single Paid Trial Class or join a 10-session monthly, quarterly, or annual practice rhythm.",
+      "ctaText": "Book Paid Trial",
+      "ctaLink": "#membership"
     },
     {
       "id": "tip-478-nervous-system",
@@ -40,8 +40,8 @@
       "badge": "Pranayama",
       "summary": "Discover how lengthening your exhalation via Chandra Bhedana and gentle Bhramari humming activates the parasympathetic nervous system.",
       "details": "Practice sitting upright in Sukhasana with softened shoulders: inhale for 4 counts, exhale slowly for 6–8 counts for 9 rounds.",
-      "ctaText": "Claim 2 Free Classes",
-      "ctaLink": "#free-trials"
+      "ctaText": "Explore Memberships",
+      "ctaLink": "#membership"
     },
     {
       "id": "therapy-yoga-posture-care",
@@ -52,8 +52,8 @@
       "badge": "Therapy Focus",
       "summary": "Designed for professionals managing neck, shoulder, or lower-back stiffness from desk work, travel, or stress.",
       "details": "Combines targeted spinal decompression, breath regulation, and gentle Ashtanga/Hatha modifications tailored to your body.",
-      "ctaText": "Book Free Trial",
-      "ctaLink": "#free-trials"
+      "ctaText": "Book Paid Trial",
+      "ctaLink": "#membership"
     },
     {
       "id": "tip-morning-hydration-joint-care",
@@ -65,7 +65,7 @@
       "summary": "Why 7 minutes of gentle joint rotations before Sun Salutations protects your wrists, knees, and ankles every single day.",
       "details": "Start with warm water, followed by ankle circles, wrist rolls, and gentle cat-cow waves before deepening into Asanas.",
       "ctaText": "Start Your Practice",
-      "ctaLink": "#free-trials"
+      "ctaLink": "#membership"
     },
     {
       "id": "rishikesh-himalayan-retreat",

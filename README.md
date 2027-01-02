@@ -6,20 +6,16 @@ A fresh, mobile-responsive yoga business and online membership website built wit
 
 ## Instructor & Credentials
 
-- **Deepak Pandey** — 500Hrs Yoga Alliance Certified (**RYT-500**), **M.A. in Yoga**, 5+ Years Experience
+- **Deepak Pandey** — 500 hrs Yoga Alliance Certified (**RYT-500**), **M.A. Yogic Science (First Division • CGPA 7.79)**, 5+ Years Experience
 - Expert in **Ashtanga, Hatha & Therapy Yoga** • **Transformed 100+ Lives**
-- Currently Yoga Instructor at **Cabo Serai, South Goa** (luxury eco-retreat)
 
 ---
 
-## Live Membership Pricing (INR & USD)
+## Live Membership Pricing (INR, USD, GBP, EUR, AED, AUD)
 
-- **Monthly Group Batch:** `₹999 / month` or `$15 / month`
-- **Quarterly Transformation:** `₹2,499 / 3 months` or `$35 / 3 months`
-- **Annual Wellness Pass:** `₹7,999 / year` or `$99 / year`
-- **1-on-1 Personal Coaching:** `₹4,999 / month` or `$65 / month`
+All 6 plans (`trial`, `group1`, `group10`, `private1`, `quarterly`, `annual`) are managed centrally via `PLAN_PRICES` in `js/config.js` and `netlify/functions/create-order.js`, including **Paid Trial Class** (`₹799` / `$11` / `£11` / `€11` / `49 AED` / `A$19`).
 
-All plans are scheduled flexibly around the visitor's auto-detected local time zone via **Zoom** or **Google Meet**, with WhatsApp queries on `+91 9456109702` and direct phone calls on `+91 82186 04984`.
+All sessions are scheduled flexibly around the visitor's auto-detected local time zone via **Zoom** or **Google Meet**, with WhatsApp queries on `+91 9456109702` and direct phone calls on `+91 82186 04984`.
 
 ---
 

@@ -26,21 +26,21 @@
         displayDate: "Zoom & Google Meet • Scheduled to Fit Your Local Timezone",
         badge: "Global Slots",
         title: "Flexible Global Online Classes with Deepak Pandey",
-        summary: "Join RYT-500 & M.A. in Yoga instructor Deepak Pandey for live Ashtanga, Hatha, and Therapy Yoga from anywhere in the world.",
+        summary: "Join RYT-500 & M.A. Yogic Science instructor Deepak Pandey for live Ashtanga, Hatha, and Therapy Yoga from anywhere in the world.",
         details: "1-on-1 Private and Live Group slots scheduled across India, USA, UK, Europe, UAE, and Australia timezones.",
-        ctaText: "Schedule on WhatsApp",
-        ctaLink: "#free-trials"
+        ctaText: "View Plans & Schedule",
+        ctaLink: "#membership"
       },
       {
-        id: "cabo-serai-south-goa",
-        category: "Live Retreats",
-        displayDate: "Ongoing • Cabo Serai Eco Resort, South Goa",
-        badge: "South Goa",
-        title: "Ocean-View Yoga & Wellness at Cabo Serai Eco Resort, South Goa",
-        summary: "Deepak Pandey serves as Resident Yoga Instructor at Cabo Serai Eco Resort in South Goa, teaching ocean-view Ashtanga, Hatha, and wellness sessions.",
-        details: "Connect on WhatsApp to inquire about private sessions in South Goa or live online training worldwide.",
-        ctaText: "Connect on WhatsApp",
-        ctaLink: "#free-trials"
+        id: "online-global-coaching",
+        category: "New Batch Announcements",
+        displayDate: "Ongoing • Live Worldwide Sessions",
+        badge: "1-on-1 & Group",
+        title: "Personalized Ashtanga, Hatha & Therapy Yoga Online",
+        summary: "Practice live from home with customized alignment, breath regulation, and steady weekly progression tailored to your goals.",
+        details: "Start with a single Paid Trial Class or join a 10-session monthly, quarterly, or annual practice rhythm.",
+        ctaText: "Book Paid Trial",
+        ctaLink: "#membership"
       },
       {
         id: "tip-478-nervous-system",
@@ -50,8 +50,8 @@
         title: "5-Minute Evening Breathwork to Quiet Stress Before Sleep",
         summary: "Discover how lengthening your exhalation via Chandra Bhedana and gentle Bhramari humming activates the parasympathetic nervous system.",
         details: "Practice sitting upright in Sukhasana with softened shoulders: inhale for 4 counts, exhale slowly for 6–8 counts for 9 rounds.",
-        ctaText: "Book Free Trial",
-        ctaLink: "#free-trials"
+        ctaText: "Explore Memberships",
+        ctaLink: "#membership"
       }
     ]
   };
@@ -241,7 +241,6 @@
     const localTzNameEl = document.getElementById("localTimezoneName");
     const clockEl = document.getElementById("localClockDisplay");
     const heroTzEl = document.getElementById("heroTimezoneLabel");
-    const prefTzInput = document.getElementById("prefTimezone");
     const inqBatchInput = document.getElementById("inqBatch");
     const floatingWa = document.getElementById("floatingWhatsapp");
 
@@ -307,12 +306,9 @@
         regionLangText.textContent = `${curMeta.code} (${curMeta.symbol.trim()}) • ${region.language}`;
       }
 
-      const inqTimezoneEl = document.getElementById("inqTimezone");
+    const inqTimezoneEl = document.getElementById("inqTimezone");
       if (inqTimezoneEl) {
         inqTimezoneEl.value = `${region.name} — ${resolvedTz} (${utcOffset})`;
-      }
-      if (prefTzInput) {
-        prefTzInput.value = `${region.name} — ${resolvedTz} (${utcOffset})`;
       }
       if (inqBatchInput && !inqBatchInput.value) {
         inqBatchInput.placeholder = `e.g., 7:00 AM (${resolvedTz})`;
@@ -344,7 +340,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // Contact Links & Interactive 4-Question WhatsApp Form
+  // Contact Links & Greeting Copy
   // --------------------------------------------------------------------------
   function initContactLinks() {
     const directEmail = document.getElementById("directEmailLink");
@@ -368,35 +364,6 @@
           window.showYogaToast("Select and copy the greeting message box.");
         }
       });
-    });
-  }
-
-  function initWhatsappPreferencesForm() {
-    const form = document.getElementById("whatsappPrefsForm");
-    if (!form) return;
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const format = document.getElementById("prefFormat")?.value || "Live Group Yoga Classes";
-      const experience = document.getElementById("prefExperience")?.value || "Beginner";
-      const timezone = (document.getElementById("prefTimezone")?.value || "").trim()
-        || `${activeRegionState.name} — ${activeRegionState.timezone} (${activeRegionState.utcOffset})`;
-      const localTime = (document.getElementById("prefLocalTime")?.value || "").trim() || "Flexible";
-
-      const message = [
-        "Hi Deepak! I found your online yoga classes on your website and would love to share my preferences:",
-        "",
-        `1. Class Format: ${format}`,
-        `2. Yoga Experience Level: ${experience}`,
-        `3. Country & Time Zone: ${timezone}`,
-        `4. Preferred Session Time: ${localTime}`,
-        "",
-        "Looking forward to your available schedules and membership details!"
-      ].join("\n");
-
-      const waUrl = buildWhatsappUrl(message);
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-      window.showYogaToast("Opening WhatsApp with your preferences...");
     });
   }
 
@@ -776,7 +743,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // Clickable Credentials Modal & Certificate Click-to-Zoom Lightbox
+  // Text-Only Verified Credentials Modal (No certificate image/PDF requests)
   // --------------------------------------------------------------------------
   function initCredentialModals() {
     const credModal = document.getElementById("credentialModal");
@@ -784,12 +751,6 @@
     const closeCredFooterBtn = document.getElementById("closeCredentialFooterBtn");
     const credTitleEl = document.getElementById("credentialModalTitle");
     const credBodyEl = document.getElementById("credentialModalBody");
-
-    const lightbox = document.getElementById("certZoomLightbox");
-    const closeLightboxBtn = document.getElementById("closeCertLightbox");
-    const lightboxTitleEl = document.getElementById("certLightboxTitle");
-    const lightboxMetaEl = document.getElementById("certLightboxMeta");
-    const lightboxStageEl = document.getElementById("certLightboxStage");
 
     if (!credModal || !credBodyEl) return;
 
@@ -803,251 +764,69 @@
           title: "AYM RYS 200 — 200-Hour Yoga Teacher Training",
           regNo: "AYM/04/26/114",
           issuedDate: "27-Apr-2026",
-          institution: "Association for Yoga and Meditation (AYM), Rishikesh",
-          pdfSrc: "/certificates/aym-200hr-certificate.pdf"
+          institution: "Association for Yoga and Meditation (AYM), Rishikesh"
         },
         {
           id: "rys-300",
           title: "AYM RYS 300 — 300-Hour Advanced Yoga Teacher Training",
           regNo: "AYM/05/26/93",
           issuedDate: "28-May-2026",
-          institution: "Association for Yoga and Meditation (AYM), Rishikesh",
-          pdfSrc: "/certificates/aym-300hr-certificate.pdf"
+          institution: "Association for Yoga and Meditation (AYM), Rishikesh"
         }
       ]
     };
 
     const credMa = credentialsCfg.ma || {
       title: "M.A. Yogic Science (First Division • CGPA 7.79)",
-      subtitle: "Master of Arts in Yogic Science — Academic Degree & Marksheet",
+      subtitle: "Master of Arts in Yogic Science — Academic Degree Record",
       university: "Kumaun University (D.S.B. Campus, Nainital)",
       enrolmentNo: "KU21321137",
       completionDate: "24-07-2026",
-      divisionCgpa: "First Division • CGPA 7.79",
-      pdfSrc: "/certificates/ma-yogic-science.pdf"
+      divisionCgpa: "First Division • CGPA 7.79"
     };
 
-    let activeCredType = "500hrs";
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    async function checkPdfAvailable(pdfUrl) {
-      if (!pdfUrl) return false;
-      try {
-        const res = await fetch(pdfUrl, { method: "HEAD" });
-        const ct = (res.headers.get("content-type") || "").toLowerCase();
-        return res.ok && !ct.includes("text/html");
-      } catch (_) {
-        return false;
-      }
-    }
-
-    async function openCertLightbox(certInfo) {
-      if (!lightbox || !lightboxStageEl) return;
-      if (lightboxTitleEl) lightboxTitleEl.textContent = certInfo.title || "Certificate Preview";
-      if (lightboxMetaEl) lightboxMetaEl.textContent = certInfo.meta || "";
-      lightboxStageEl.innerHTML = `<div class="cert-loading-state">Loading certificate preview...</div>`;
-
-      lightbox.hidden = false;
-      closeLightboxBtn?.focus();
-
-      const pdfUrl = certInfo.pdfSrc;
-      const pdfOk = await checkPdfAvailable(pdfUrl);
-
-      if (pdfOk) {
-        lightboxStageEl.innerHTML = `
-          <iframe
-            src="${escapeHtml(pdfUrl)}#view=FitH"
-            title="${escapeHtml(certInfo.title || "Verified Certificate PDF")}"
-            class="cert-lightbox-pdf"
-          ></iframe>
-          <div class="cert-lightbox-pdf-bar">
-            <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-              Open / Download Full PDF →
-            </a>
-          </div>
-        `;
-      } else {
-        lightboxStageEl.innerHTML = `
-          <div class="cert-lightbox-fallback">
-            <div class="cert-seal-badge">✓ Verified Credential Record</div>
-            <h4>${escapeHtml(certInfo.title)}</h4>
-            <p class="cert-meta-line">${escapeHtml(certInfo.meta)}</p>
-            <p class="cert-institution">${escapeHtml(certInfo.institution || "")}</p>
-            <p class="cert-upload-note">
-              To display the embedded PDF here, deploy the file at
-              <code>public${escapeHtml(pdfUrl || "/certificates/...")}</code>.
-            </p>
-          </div>
-        `;
-      }
-    }
-
-    function closeCertLightbox() {
-      if (!lightbox) return;
-      lightbox.hidden = true;
-      if (lightboxStageEl) lightboxStageEl.innerHTML = "";
-    }
-
-    function bindCertCard(cardEl, certInfo) {
-      const zoomBtn = cardEl.querySelector("[data-cert-zoom]");
-      const previewFrame = cardEl.querySelector("[data-cert-pdf-frame]");
-      const fallbackEl = cardEl.querySelector("[data-cert-fallback]");
-      const pdfLink = cardEl.querySelector("[data-cert-pdf-link]");
-      const statusEl = cardEl.querySelector("[data-cert-status]");
-
-      if (previewFrame && certInfo.pdfSrc) {
-        checkPdfAvailable(certInfo.pdfSrc).then((ok) => {
-          if (ok) {
-            previewFrame.src = `${certInfo.pdfSrc}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
-            previewFrame.hidden = false;
-            if (fallbackEl) fallbackEl.hidden = true;
-          } else {
-            previewFrame.hidden = true;
-            if (fallbackEl) fallbackEl.hidden = false;
-          }
-        });
-      }
-
-      zoomBtn?.addEventListener("click", () => openCertLightbox(certInfo));
-
-      pdfLink?.addEventListener("click", async (e) => {
-        e.preventDefault();
-        const ok = await checkPdfAvailable(certInfo.pdfSrc);
-        if (ok) {
-          window.open(certInfo.pdfSrc, "_blank", "noopener,noreferrer");
-        } else {
-          if (statusEl) {
-            statusEl.textContent = `PDF not found at public${certInfo.pdfSrc}. Please deploy with the file in place.`;
-            statusEl.hidden = false;
-          }
-          openCertLightbox(certInfo);
-        }
-      });
-    }
-
     function renderCredentialView(type) {
-      activeCredType = type === "ma" ? "ma" : "500hrs";
+      const activeType = type === "ma" ? "ma" : "500hrs";
 
       credModal.querySelectorAll("[data-cred-tab]").forEach((tab) => {
-        const isActive = tab.getAttribute("data-cred-tab") === activeCredType;
+        const isActive = tab.getAttribute("data-cred-tab") === activeType;
         tab.classList.toggle("active", isActive);
         tab.setAttribute("aria-selected", String(isActive));
       });
 
-      if (activeCredType === "500hrs") {
+      if (activeType === "500hrs") {
         if (credTitleEl) credTitleEl.textContent = cred500.title;
         credBodyEl.innerHTML = `
           <p class="credential-modal-sub">${escapeHtml(cred500.subtitle)}</p>
           <div class="cert-grid">
             ${(cred500.certificates || []).map((cert) => `
-              <article class="cert-card" data-cert-id="${escapeHtml(cert.id)}">
-                <div class="cert-preview-shell">
-                  <iframe class="cert-thumb-pdf" data-cert-pdf-frame title="${escapeHtml(cert.title)}" hidden></iframe>
-                  <div class="cert-fallback-box" data-cert-fallback>
-                    <span class="cert-seal-badge">✓ Verified Yoga Alliance PDF</span>
-                    <strong>${escapeHtml(cert.title)}</strong>
-                    <span>Reg. No: ${escapeHtml(cert.regNo)}</span>
-                  </div>
-                  <button type="button" class="cert-zoom-overlay-btn" data-cert-zoom aria-label="Zoom ${escapeHtml(cert.title)}">
-                    <span class="cert-zoom-badge">🔍 Click to Zoom</span>
-                  </button>
-                </div>
+              <article class="cert-card cert-card-text-only">
                 <div class="cert-card-meta">
+                  <span class="cert-seal-badge">✓ Verified Yoga Alliance Record</span>
                   <h4>${escapeHtml(cert.title)}</h4>
                   <p><strong>Registration No.:</strong> <code>${escapeHtml(cert.regNo)}</code></p>
                   <p><strong>Issue Date:</strong> ${escapeHtml(cert.issuedDate)}</p>
                   <p class="cert-inst">${escapeHtml(cert.institution)}</p>
-                  <div class="cert-ma-actions">
-                    <a
-                      href="${escapeHtml(cert.pdfSrc)}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="btn btn-primary btn-sm"
-                      data-cert-pdf-link
-                    >
-                      Open PDF Certificate →
-                    </a>
-                  </div>
-                  <p class="cert-viewer-status" data-cert-status hidden></p>
                 </div>
               </article>
             `).join("")}
           </div>
         `;
-
-        (cred500.certificates || []).forEach((cert) => {
-          const cardEl = credBodyEl.querySelector(`[data-cert-id="${cert.id}"]`);
-          if (cardEl) {
-            bindCertCard(cardEl, {
-              title: cert.title,
-              meta: `Reg. No: ${cert.regNo} • Issued: ${cert.issuedDate}`,
-              institution: cert.institution,
-              pdfSrc: cert.pdfSrc
-            });
-          }
-        });
       } else {
         if (credTitleEl) credTitleEl.textContent = credMa.title;
         credBodyEl.innerHTML = `
           <p class="credential-modal-sub">${escapeHtml(credMa.subtitle)}</p>
-          <article class="cert-card cert-card-ma" data-cert-id="ma-yogic">
-            <div class="cert-preview-shell">
-              <iframe class="cert-thumb-pdf" data-cert-pdf-frame title="${escapeHtml(credMa.title)}" hidden></iframe>
-              <div class="cert-fallback-box" data-cert-fallback>
-                <span class="cert-seal-badge">✓ University Academic PDF</span>
-                <strong>${escapeHtml(credMa.title)}</strong>
-                <span>${escapeHtml(credMa.university)} • Enrolment ${escapeHtml(credMa.enrolmentNo)}</span>
-              </div>
-              <button type="button" class="cert-zoom-overlay-btn" data-cert-zoom aria-label="Zoom M.A. Yogic Science Marksheet">
-                <span class="cert-zoom-badge">🔍 Click to Zoom</span>
-              </button>
-            </div>
-
+          <article class="cert-card cert-card-ma cert-card-text-only">
             <div class="cert-card-meta">
+              <span class="cert-seal-badge">✓ University Academic Record</span>
               <h4>${escapeHtml(credMa.title)}</h4>
               <p><strong>University:</strong> ${escapeHtml(credMa.university)}</p>
               <p><strong>Enrolment No.:</strong> <code>${escapeHtml(credMa.enrolmentNo)}</code></p>
               <p><strong>Completion Date:</strong> ${escapeHtml(credMa.completionDate)}</p>
-
-              <div class="cert-ma-actions">
-                <a
-                  href="${escapeHtml(credMa.pdfSrc)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-primary btn-sm"
-                  id="maCertPdfLink"
-                  data-cert-pdf-link
-                >
-                  Open PDF / Marksheet Viewer →
-                </a>
-                <button type="button" class="btn btn-outline btn-sm" id="maCertZoomBtn" data-cert-zoom>
-                  View Enlarged Preview
-                </button>
-              </div>
-              <p class="cert-viewer-status" id="maCertViewerStatus" data-cert-status hidden></p>
+              <p><strong>Standing:</strong> ${escapeHtml(credMa.divisionCgpa)}</p>
             </div>
           </article>
         `;
-
-        const maCardEl = credBodyEl.querySelector(`[data-cert-id="ma-yogic"]`);
-        const maMetaStr = `Enrolment: ${credMa.enrolmentNo} • Completed: ${credMa.completionDate} • ${credMa.divisionCgpa}`;
-        if (maCardEl) {
-          const maInfo = {
-            title: credMa.title,
-            meta: maMetaStr,
-            institution: credMa.university,
-            pdfSrc: credMa.pdfSrc
-          };
-          bindCertCard(maCardEl, maInfo);
-          document.getElementById("maCertZoomBtn")?.addEventListener("click", () => openCertLightbox(maInfo));
-        }
       }
     }
 
@@ -1059,7 +838,6 @@
     }
 
     function closeCredentialModal() {
-      closeCertLightbox();
       credModal.hidden = true;
       const checkoutModal = document.getElementById("checkoutModal");
       const policyModal = document.getElementById("policyModal");
@@ -1087,16 +865,8 @@
       if (e.target === credModal) closeCredentialModal();
     });
 
-    closeLightboxBtn?.addEventListener("click", closeCertLightbox);
-    lightbox?.addEventListener("click", (e) => {
-      if (e.target === lightbox) closeCertLightbox();
-    });
-
     document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      if (lightbox && !lightbox.hidden) {
-        closeCertLightbox();
-      } else if (!credModal.hidden) {
+      if (e.key === "Escape" && !credModal.hidden) {
         closeCredentialModal();
       }
     });
@@ -1110,7 +880,6 @@
     initClickRipple();
     initRegionAndTimezone();
     initContactLinks();
-    initWhatsappPreferencesForm();
     initSocialAppLinks();
     initPolicyModals();
     initCredentialModals();

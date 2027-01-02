@@ -39,6 +39,9 @@
   border-radius: var(--radius-pill);
   background: var(--bg-fresh);
   border: 1px solid var(--border-strong);
+  font-family: var(--font-price, "Inter", system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
   font-size: 0.86rem;
   font-weight: 600;
   color: var(--sage-deep);

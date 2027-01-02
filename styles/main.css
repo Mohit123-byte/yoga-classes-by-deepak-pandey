@@ -22,6 +22,7 @@
 
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-price: "Inter", "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, sans-serif;
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -1006,8 +1007,10 @@ h3 {
 
 .highlight-value {
   display: block;
-  font-family: var(--font-serif);
-  font-size: 1.68rem;
+  font-family: var(--font-price);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  font-size: 1.52rem;
   font-weight: 700;
   color: var(--sage-deep);
 }
@@ -1200,7 +1203,7 @@ h3 {
   margin-top: 2.25rem;
 }
 
-/* Free Trial Classes ------------------------------------------------------- */
+/* Local Time Zone Banner --------------------------------------------------- */
 
 .trials-grid {
   display: grid;
@@ -1655,6 +1658,9 @@ h3 {
   background: transparent;
   padding: 0.42rem 0.95rem;
   border-radius: var(--radius-pill);
+  font-family: var(--font-price);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--ink-muted);
@@ -1860,10 +1866,16 @@ h3 {
   margin: 1.35rem 0 1rem;
   display: flex;
   align-items: baseline;
-  gap: 0.2rem;
+  gap: 0.25rem;
+  font-family: var(--font-price);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
 .plan-price .currency {
+  font-family: var(--font-price);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
   font-size: 1.35rem;
   font-weight: 600;
   color: var(--sage-deep);
@@ -1878,17 +1890,21 @@ h3 {
 .plan-price .amount,
 .plan-price .price-formatted {
   order: 1;
-  font-family: var(--font-serif);
-  font-size: clamp(2.15rem, 2.8vw, 2.65rem);
+  font-family: var(--font-price);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  font-size: clamp(2rem, 2.5vw, 2.45rem);
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .plan-price .period {
   order: 3;
+  font-family: var(--font-price);
   color: var(--ink-muted);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   margin-left: 0.25rem;
 }
 
@@ -2301,11 +2317,28 @@ h3 {
 }
 
 .checkout-plan-price {
-  font-family: var(--font-serif);
-  font-size: 1.85rem;
+  font-family: var(--font-price);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  font-size: 1.65rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--ink);
   white-space: nowrap;
+}
+
+#proceedRazorpayBtn,
+#upiAmountLabel,
+.member-orders-table td {
+  font-family: var(--font-price);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.timezone-banner-compact {
+  max-width: 780px;
+  margin: 1.5rem auto 0.25rem;
+  text-align: left;
 }
 
 .terms-gate-box {
